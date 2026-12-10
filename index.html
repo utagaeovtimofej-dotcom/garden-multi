@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#87ceeb">
+<title>🌱 Садовник 3D — Online</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; touch-action:none; user-select:none; -webkit-user-select:none; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#87ceeb; font-family:Arial; }
+  #c { display:block; width:100%; height:100%; }
+
+  #joyZone { position:absolute; left:0; bottom:0; width:45%; height:45%; }
+  #joyBase { position:absolute; width:120px; height:120px; border-radius:50%;
+    background:rgba(255,255,255,.25); border:2px solid rgba(255,255,255,.5);
+    left:30px; bottom:80px; }
+  #joyKnob { position:absolute; width:55px; height:55px; border-radius:50%;
+    background:rgba(255,255,255,.85); left:32px; top:32px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+
+  .btn { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:bold; text-align:center; box-shadow:0 3px 8px rgba(0,0,0,.35); }
+  #btnJump { right:30px; bottom:120px; width:90px; height:90px; font-size:30px; background:rgba(255,152,0,.8); }
+  #btnAct  { right:30px; bottom:230px; width:120px; height:120px; font-size:18px; background:rgba(67,160,71,.9); display:none; }
+  #btnSet  { right:20px; top:20px; width:52px; height:52px; font-size:24px; background:rgba(60,60,70,.75); z-index:15; }
+  #btnAdmin { right:82px; top:20px; width:52px; height:52px; font-size:26px;
+    background:rgba(230,81,0,.85); z-index:15; display:none; }
+
+  #crosshair { position:absolute; top:50%; left:50%; width:8px; height:8px; margin:-4px 0 0 -4px;
+    border-radius:50%; background:rgba(255,255,255,.8); box-shadow:0 0 4px rgba(0,0,0,.5); }
+
+  #hud { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.45); color:#fff;
+    padding:8px 14px; border-radius:12px; font-size:18px; }
+  #stock { position:absolute; top:48px; left:10px; background:rgba(0,0,0,.45); color:#cfd8dc;
+    padding:5px 12px; border-radius:10px; font-size:13px; }
+  #trend { position:absolute; top:78px; left:10px; background:rgba(0,0,0,.45); color:#ffe082;
+    padding:5px 12px; border-radius:10px; font-size:13px; }
+  #online { position:absolute; top:108px; left:10px; background:rgba(0,0,0,.45); color:#a5d6a7;
+    padding:5px 12px; border-radius:10px; font-size:13px; }
+  #rainTag { position:absolute; top:138px; left:10px; background:rgba(21,101,192,.75); color:#fff;
+    padding:5px 12px; border-radius:10px; font-size:13px; display:none; }
+  #speedTag { position:absolute; top:168px; left:10px; background:rgba(106,27,154,.75); color:#fff;
+    padding:5px 12px; border-radius:10px; font-size:13px; display:none; }
+  #mktTag { position:absolute; top:198px; left:10px; background:rgba(0,121,107,.75); color:#fff;
+    padding:5px 12px; border-radius:10px; font-size:13px; display:none; }
+  #rbTag { position:absolute; top:228px; left:10px; color:#fff;
+    background:linear-gradient(90deg,#e91e63,#ff9800,#ffeb3b,#8bc34a,#00bcd4,#3f51b5,#9c27b0,#e91e63);
+    padding:5px 12px; border-radius:10px; font-size:13px; display:none; }
+
+  /* Чат админа: крупная плашка по центру экрана */
+  #adminChatMsg { position:absolute; top:26%; left:50%; transform:translateX(-50%);
+    max-width:80vw; background:rgba(0,0,0,.7); color:#fff; padding:12px 20px;
+    border-radius:14px; font-size:18px; text-align:center; display:none;
+    z-index:30; pointer-events:none; border:2px solid rgba(255,213,79,.6); }
+  #adminChatMsg .acFrom { color:#ffd54f; font-weight:bold; }
+
+  /* Кинематографическая виньетка: затемняет края кадра */
+  #vignette { position:absolute; inset:0; pointer-events:none; z-index:6;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(8,18,32,.30) 100%);
+    mix-blend-mode:multiply; }
+
+  #flare { position:absolute; width:420px; height:420px; margin:-210px 0 0 -210px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,246,205,.98) 0%, rgba(255,224,150,.55) 22%, rgba(255,200,100,.18) 52%, transparent 75%);
+    pointer-events:none; opacity:0; mix-blend-mode:screen; z-index:5; }
+
+  #banScreen { position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    background:linear-gradient(160deg, #2b0000 0%, #7a0e0e 50%, #2b0000 100%); z-index:40; }
+  .banBox { text-align:center; color:#fff; padding:24px; }
+  .banTitle { font-size:34px; font-weight:bold; color:#ff8a80; margin-bottom:14px;
+    text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #banMsg { font-size:18px; margin-bottom:18px; max-width:90vw; }
+  #banTimer { font-size:52px; font-weight:bold; color:#ffd54f; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .banSmall { margin-top:14px; font-size:13px; color:#ffcdd2; opacity:.8; }
+
+  #inv { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:6px; }
+  .slot { width:46px; height:46px; background:rgba(0,0,0,.5); border:2px solid rgba(255,255,255,.35);
+    border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; color:#fff; position:relative; cursor:pointer; }
+  .slot .cnt { position:absolute; bottom:1px; right:4px; font-size:11px; font-weight:bold; color:#ffe082; }
+  .slot.empty { opacity:.45; }
+  .slot.sel { border-color:#ffd54f; box-shadow:0 0 10px #ffd54f; background:rgba(255,213,79,.25); }
+
+  #modal { position:absolute; inset:0; background:rgba(0,0,0,.6); display:none;
+    align-items:center; justify-content:center; z-index:10; }
+  #modalBox { background:#fffbe9; border-radius:16px; padding:14px; width:330px;
+    max-height:85vh; overflow-y:auto; box-shadow:0 8px 30px rgba(0,0,0,.4);
+    overscroll-behavior:contain; }
+  #modal, #modalBox, #modalBox * {
+    touch-action:none !important;
+    user-select:none;
+  }
+  #modalBox input {
+    flex:1; min-width:0; font-size:15px; padding:8px 10px; border-radius:8px;
+    border:2px solid #c8b27a; background:#fff; color:#333;
+    user-select:text; -webkit-user-select:text;
+  }
+  #modalHead { display:flex; align-items:center; justify-content:center; position:relative; margin-bottom:10px; }
+  #modalTitle { text-align:center; color:#33691e; flex:1; }
+  #btnClose { width:40px; height:40px; border-radius:50%; border:none; background:#e53935;
+    color:#fff; font-size:20px; font-weight:bold; position:absolute; right:0; top:-4px; }
+  .row { display:flex; justify-content:space-between; align-items:center; background:#fff;
+    border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:15px; }
+  .row small { color:#777; font-size:12px; display:block; }
+  .row button { background:#43a047; color:#fff; border:none; border-radius:8px;
+    padding:8px 12px; font-weight:bold; font-size:14px; white-space:nowrap; }
+  .row button.q { background:#1565c0; width:100%; padding:12px; font-size:16px; }
+  .row button.q.orange { background:#e65100; }
+  .row button.q.teal { background:#00796b; }
+  .row button.q.red { background:#b71c1c; }
+  .row button.q:disabled { background:#bdbdbd; }
+
+  #toast { position:absolute; top:120px; left:50%; transform:translateX(-50%);
+    background:rgba(0,0,0,.6); color:#fff; padding:8px 16px; border-radius:12px;
+    font-size:16px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:20; }
+
+  @media (max-height: 540px) {
+    #hud { font-size:14px; padding:5px 10px; }
+    #stock, #trend, #online, #rainTag, #speedTag, #mktTag, #rbTag { font-size:11px; padding:3px 9px; }
+    #stock { top:40px; }
+    #trend { top:66px; }
+    #online { top:92px; }
+    #rainTag { top:118px; }
+    #speedTag { top:144px; }
+    #mktTag { top:170px; }
+    #rbTag { top:196px; }
+    #joyBase { width:104px; height:104px; left:18px; bottom:22px; }
+    #btnJump { width:74px; height:74px; bottom:90px; }
+    #btnAct  { width:100px; height:100px; bottom:190px; font-size:15px; }
+    #btnSet, #btnAdmin { width:44px; height:44px; font-size:20px; }
+    #btnAdmin { right:72px; }
+    .slot { width:38px; height:38px; font-size:18px; }
+    .banTitle { font-size:26px; }
+    #banTimer { font-size:40px; }
+    #adminChatMsg { font-size:15px; padding:9px 14px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+
+<div id="joyZone">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+</div>
+<div class="btn" id="btnJump">⬆</div>
+<div class="btn" id="btnAct">🧺 Собрать</div>
+<div class="btn" id="btnAdmin">👑</div>
+<div class="btn" id="btnSet">⚙</div>
+<div id="crosshair"></div>
+<div id="flare"></div>
+<div id="hud">🪙 5</div>
+<div id="stock">🛒 · 2:00</div>
+<div id="trend">📈</div>
+<div id="online">🌐 1 онлайн</div>
+<div id="rainTag">🌧 Дождь! Рост ×2</div>
+<div id="speedTag">⏱ Время ×1</div>
+<div id="mktTag">🛒 Магазин ×1</div>
+<div id="rbTag">🌈 Радужный эвент! Продажа ×5</div>
+<div id="adminChatMsg"></div>
+<div id="inv"></div>
+
+<div id="modal">
+  <div id="modalBox">
+    <div id="modalHead">
+      <h3 id="modalTitle"></h3>
+      <button id="btnClose">❌</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<div id="banScreen">
+  <div class="banBox">
+    <div class="banTitle">🚫 СЕРВЕР ЗАБАНЕН</div>
+    <div id="banMsg"></div>
+    <div id="banTimer">⏳ 15 сек</div>
+    <div class="banSmall">Ждём окончания бана — вход произойдёт автоматически</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================
+   СОХРАНЕНИЕ: монеты, инвентарь и настройки — у каждого.
+   Рынок, растения и бан — общие, живут на сервере.
+   ========================================================= */
+const SAVE_KEY = 'garden3d_save_v7';
+
+/* Глобальное состояние радужного эвента (приходит с сервера) */
+let rainbowOn = false;
+
+/* =========================================================
+   ЗВУК: настоящий синтез через Web Audio API.
+   Файлы mp3 не нужны, работает без интернета.
+   ========================================================= */
+const SND = (function() {
+  let ctx = null;
+  let master = null;
+  let soundOn = true;
+  let rainSrc = null, rainGain = null;
+  let sirenNodes = null;
+  let stepFlip = false;
+
+  function ensure() {
+    if (!soundOn) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+      } catch(e) { return null; }
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    return ctx;
+  }
+  function noiseBuffer(sec) {
+    const c = ctx;
+    const len = Math.max(1, Math.floor(c.sampleRate * sec));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function tone(freq, freq2, dur, type, vol, when) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + (when || 0);
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freq2 && freq2 !== freq) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq2), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function burst(dur, freq, q, vol, type, when) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + (when || 0);
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer(dur + 0.05);
+    const f = c.createBiquadFilter();
+    f.type = type || 'bandpass';
+    f.frequency.value = freq;
+    f.Q.value = q || 1;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  const api = {
+    on: function() { return soundOn; },
+    toggle: function() {
+      soundOn = !soundOn;
+      if (!soundOn) { api.rain(false); api.sirenStop(); }
+      else api.unlock();
+      saveState();
+      return soundOn;
+    },
+    unlock: function() { ensure(); },
+    click: function() { tone(900, 700, 0.05, 'triangle', 0.12); },
+    error: function() { tone(140, 90, 0.2, 'square', 0.15); },
+    coin: function() {
+      tone(990, 990, 0.09, 'triangle', 0.22);
+      tone(1320, 1320, 0.16, 'triangle', 0.22, 0.09);
+    },
+    plant: function() {
+      burst(0.12, 500, 1.2, 0.25, 'lowpass');
+      tone(220, 130, 0.12, 'sine', 0.15);
+    },
+    harvest: function(giant) {
+      tone(420, 90, 0.16, 'sine', 0.25);
+      burst(0.18, 2400, 0.7, 0.2);
+      if (giant) {
+        tone(660, 660, 0.1, 'triangle', 0.2, 0.15);
+        tone(990, 990, 0.25, 'triangle', 0.22, 0.26);
+      }
+    },
+    jump: function() { tone(280, 560, 0.16, 'sine', 0.18); },
+    land: function() { burst(0.1, 260, 1, 0.22, 'lowpass'); },
+    step: function() {
+      stepFlip = !stepFlip;
+      burst(0.07, stepFlip ? 700 : 560, 1.4, 0.09);
+      burst(0.05, 180, 1, 0.12, 'lowpass');
+    },
+    marketDing: function() {
+      tone(1200, 1200, 0.4, 'sine', 0.18);
+      tone(1800, 1800, 0.5, 'sine', 0.1);
+    },
+    fanfare: function() {
+      const seq = [523, 659, 784, 1047];
+      for (let i = 0; i < seq.length; i++) {
+        tone(seq[i], seq[i], 0.22, 'triangle', 0.25, i * 0.13);
+        tone(seq[i] * 2, seq[i] * 2, 0.3, 'sine', 0.1, i * 0.13);
+      }
+      burst(0.5, 6000, 0.4, 0.1, 'highpass', 0.3);
+    },
+    sparkle: function() {
+      tone(1568, 1568, 0.12, 'triangle', 0.15);
+      tone(2093, 2093, 0.2, 'sine', 0.1, 0.1);
+    },
+    chatPing: function() {
+      tone(880, 880, 0.08, 'triangle', 0.15);
+      tone(1174, 1174, 0.15, 'sine', 0.12, 0.09);
+    },
+    applePlop: function() {
+      tone(520, 300, 0.12, 'sine', 0.2);
+      burst(0.08, 800, 1.2, 0.12);
+    },
+    rain: function(on) {
+      if (on) {
+        const c = ensure(); if (!c) return;
+        if (rainSrc) return;
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer(2);
+        src.loop = true;
+        const f = c.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 900;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.0001, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.12, c.currentTime + 1.5);
+        src.connect(f); f.connect(g); g.connect(master);
+        src.start();
+        rainSrc = src; rainGain = g;
+      } else {
+        if (!ctx || !rainSrc) return;
+        try {
+          rainGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1);
+          const s = rainSrc;
+          setTimeout(function() { try { s.stop(); } catch(e) {} }, 1100);
+        } catch(e) {}
+        rainSrc = null; rainGain = null;
+      }
+    },
+    siren: function(sec) {
+      const c = ensure(); if (!c) return;
+      api.sirenStop();
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(600, c.currentTime);
+      const lfo = c.createOscillator();
+      const lfoGain = c.createGain();
+      lfo.frequency.value = 0.7;
+      lfoGain.gain.value = 350;
+      lfo.connect(lfoGain); lfoGain.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, c.currentTime + 0.3);
+      o.connect(g); g.connect(master);
+      o.start(); lfo.start();
+      sirenNodes = { o: o, lfo: lfo, g: g };
+      setTimeout(function() { api.sirenStop(); }, (sec || 3) * 1000);
+    },
+    sirenStop: function() {
+      if (!ctx || !sirenNodes) { sirenNodes = null; return; }
+      const n = sirenNodes; sirenNodes = null;
+      try {
+        n.g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+        setTimeout(function() { try { n.o.stop(); n.lfo.stop(); } catch(e) {} }, 500);
+      } catch(e) {}
+    }
+  };
+  return api;
+})();
+
+/* Браузер включает звук только после первого касания */
+document.addEventListener('pointerdown', function() { SND.unlock(); }, {once:true});
+document.addEventListener('touchstart', function() { SND.unlock(); }, {once:true});
+document.addEventListener('keydown', function() { SND.unlock(); }, {once:true});
+
+/* =========================================================
+   ПРОЦЕДУРНЫЕ ТЕКСТУРЫ
+   ========================================================= */
+function makeCanvas(w, h, draw) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+const grassTex = makeCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#3e7d32'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {
+    const x = Math.random()*w, y = Math.random()*h;
+    const g = 90 + Math.random()*90;
+    ctx.strokeStyle = 'rgb(' + (20+Math.random()*40) + ',' + g + ',' + (25+Math.random()*35) + ')';
+    ctx.lineWidth = 1 + Math.random()*1.5;
+    const ang = Math.PI/2 + (Math.random()-0.5)*0.9;
+    const len = 4 + Math.random()*9;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang)*len*0.4, y - Math.sin(ang)*len);
+    ctx.stroke();
+  }
+  /* Блики на травинках: тонкие светлые штрихи поверх тёмных */
+  for (let i = 0; i < 2200; i++) {
+    const x = Math.random()*w, y = Math.random()*h;
+    const len = 3 + Math.random()*6;
+    ctx.strokeStyle = 'rgba(190,235,150,' + (0.08 + Math.random()*0.16) + ')';
+    ctx.lineWidth = 0.8;
+    const ang = Math.PI/2 + (Math.random()-0.5)*0.7;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(ang)*len*0.3, y - Math.sin(ang)*len);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random()*w, y = Math.random()*h, r = 12 + Math.random()*34;
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(96,78,50,0.5)');
+    gr.addColorStop(1, 'rgba(96,78,50,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+});
+
+const soilTex = makeCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#5d4025'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 7000; i++) {
+    const x = Math.random()*w, y = Math.random()*h, r = 1 + Math.random()*4;
+    const br = 40 + Math.random()*70;
+    ctx.fillStyle = 'rgba(' + (br+20) + ',' + (br-8) + ',' + (br-30) + ',' + (0.25+Math.random()*0.5) + ')';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  for (let y = 0; y < h; y += 14) {
+    ctx.strokeStyle = 'rgba(30,18,8,0.35)';
+    ctx.lineWidth = 3 + Math.random()*4;
+    ctx.beginPath(); ctx.moveTo(0, y + Math.random()*4); ctx.lineTo(w, y + Math.random()*4); ctx.stroke();
+  }
+  for (let i = 0; i < 120; i++) {
+    const x = Math.random()*w, y = Math.random()*h, r = 1.5 + Math.random()*3;
+    ctx.fillStyle = 'rgba(' + (120+Math.random()*60) + ',' + (115+Math.random()*55) + ',' + (105+Math.random()*50) + ',0.9)';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.beginPath(); ctx.arc(x-r*0.3, y-r*0.3, r*0.4, 0, 7); ctx.fill();
+  }
+});
+
+const woodTex = makeCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#8a5a2e'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random()*w;
+    const shade = 60 + Math.random()*80;
+    ctx.strokeStyle = 'rgba(' + (shade+30) + ',' + shade + ',' + (shade-25) + ',' + (0.2+Math.random()*0.4) + ')';
+    ctx.lineWidth = 1 + Math.random()*2;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.bezierCurveTo(x + (Math.random()-0.5)*18, h*0.33, x + (Math.random()-0.5)*18, h*0.66, x, h);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 14; i++) {
+    const x = Math.random()*w, y = Math.random()*h;
+    for (let r = 8; r > 1; r -= 2) {
+      ctx.strokeStyle = 'rgba(70,42,18,' + (0.25 + (8-r)*0.08) + ')';
+      ctx.beginPath(); ctx.ellipse(x, y, r, r*0.6, Math.random(), 0, 7); ctx.stroke();
+    }
+  }
+});
+
+const pathTex = makeCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#6d655a'; ctx.fillRect(0, 0, w, h);
+  const step = 128;
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
+      const g = 150 + Math.random()*45;
+      ctx.fillStyle = 'rgb(' + g + ',' + (g-6) + ',' + (g-16) + ')';
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x+4, y+4, step-8, step-8, 12) : ctx.rect(x+4, y+4, step-8, step-8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(40,36,30,0.7)'; ctx.lineWidth = 2;
+      ctx.stroke();
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = 'rgba(' + (g-50) + ',' + (g-55) + ',' + (g-60) + ',' + (0.3*Math.random()) + ')';
+        ctx.beginPath();
+        ctx.arc(x + 8 + Math.random()*(step-16), y + 8 + Math.random()*(step-16), 1 + Math.random()*3, 0, 7);
+        ctx.fill();
+      }
+    }
+  }
+});
+
+const cloudTex = makeCanvas(256, 128, (ctx, w, h) => {
+  ctx.clearRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) {
+    const x = 30 + Math.random()*(w-60), y = 40 + Math.random()*(h-80);
+    const r = 12 + Math.random()*26;
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+});
+
+const sunTex = makeCanvas(256, 256, (ctx, w, h) => {
+  ctx.clearRect(0, 0, w, h);
+  const gr = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+  gr.addColorStop(0, 'rgba(255,255,240,1)');
+  gr.addColorStop(0.15, 'rgba(255,240,180,0.9)');
+  gr.addColorStop(0.4, 'rgba(255,210,120,0.35)');
+  gr.addColorStop(1, 'rgba(255,190,90,0)');
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, w, h);
+});
+
+function nameSprite(name, admin) {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = admin ? 'rgba(230,81,0,0.85)' : 'rgba(0,0,0,0.55)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(10, 8, 236, 48, 14); else ctx.rect(10, 8, 236, 48);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 26px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText((admin ? '👑 ' : '') + name, 128, 42);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false}));
+  sp.scale.set(1.8, 0.45, 1);
+  return sp;
+}
+
+const flowerColors = [0xffffff, 0xff5a8a, 0xffd54f, 0xba68c8, 0xff8a65];
+function bumpFrom(tex) { const b = tex.clone(); b.encoding = THREE.LinearEncoding; b.needsUpdate = true; return b; }
+
+/* ================= РЕНДЕРЕР ================= */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const MIN_FRAME_MS = 1000 / 120;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xbcd8ee, 70, 190);
+
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 400);
+camera.rotation.order = 'YXZ';
+
+/* =========================================================
+   ENVIRONMENT-КАРТА: PBR-освещение сцены.
+   Градиент неба и земли заворачивается в сферу отражений —
+   все материалы получают честные отражения окружения.
+   ========================================================= */
+(function makeEnvMap() {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const gr = ctx.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0.0, '#2f6ab8');
+  gr.addColorStop(0.45, '#9cc6ee');
+  gr.addColorStop(0.52, '#e8ecd8');
+  gr.addColorStop(0.62, '#5a8a42');
+  gr.addColorStop(1.0, '#2f5424');
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, 256, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.encoding = THREE.sRGBEncoding;
+  scene.environment = tex;
+})();
+
+/* ================= НАСТРОЙКИ ГРАФИКИ ================= */
+const QUALITY = {
+  low:    {label:'🟢 Низкая',   dpr:1,   textures:false, shadows:false, shadowRes:1024, clouds:0,  decor:false, fog:[45,120]},
+  medium: {label:'🔵 Средняя',  dpr:1.5, textures:true,  shadows:true,  shadowRes:2048, clouds:4,  decor:false, fog:[55,150]},
+  high:   {label:'🟠 Высокая',  dpr:2,   textures:true,  shadows:true,  shadowRes:4096, clouds:7,  decor:true,  fog:[65,175]},
+  ultra:  {label:'🔴 Ультра',   dpr:3,   textures:true,  shadows:true,  shadowRes:4096, clouds:10, decor:true,  fog:[75,200]},
+};
+let quality = 'ultra';
+
+const toggles = { shadows:true, flare:true, wind:true, clouds:true };
+
+const styled = [];
+const flatCache = {};
+function flatMat(color) {
+  if (!flatCache[color]) flatCache[color] = new THREE.MeshStandardMaterial({color, roughness:0.9, metalness:0, envMapIntensity:0.6});
+  return flatCache[color];
+}
+function reg(mesh, texMat, flatColor) {
+  styled.push({mesh, texMat, flatColor});
+  mesh.material = texMat;
+  return mesh;
+}
+
+/* =========================================================
+   НЕБО: настоящий фрагментный шейдер.
+   Атмосферное рассеяние, солнечный диск с ореолом и
+   процедурные fbm-облака, которые плывут по небу в реальном времени.
+   Uniform-ы sunDir и rainMix сохранены: часть 2 управляет дождём.
+   ========================================================= */
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: {
+    sunDir: {value: new THREE.Vector3(25,45,15).normalize()},
+    rainMix: {value: 0},
+    time: {value: 0}
+  },
+  vertexShader:
+    'varying vec3 vP;\n' +
+    'void main(){\n' +
+    '  vP = position;\n' +
+    '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n' +
+    '}',
+  fragmentShader:
+    'varying vec3 vP;\n' +
+    'uniform vec3 sunDir;\n' +
+    'uniform float rainMix;\n' +
+    'uniform float time;\n' +
+    'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }\n' +
+    'float noise(vec2 p){\n' +
+    '  vec2 i = floor(p);\n' +
+    '  vec2 f = fract(p);\n' +
+    '  vec2 u = f * f * (3.0 - 2.0 * f);\n' +
+    '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),\n' +
+    '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);\n' +
+    '}\n' +
+    'float fbm(vec2 p){\n' +
+    '  float v = 0.0;\n' +
+    '  float a = 0.5;\n' +
+    '  for (int k = 0; k < 5; k++) {\n' +
+    '    v += a * noise(p);\n' +
+    '    p *= 2.03;\n' +
+    '    a *= 0.5;\n' +
+    '  }\n' +
+    '  return v;\n' +
+    '}\n' +
+    'void main(){\n' +
+    '  vec3 d = normalize(vP);\n' +
+    '  float h = clamp(d.y, -1.0, 1.0);\n' +
+    '  vec3 L = normalize(sunDir);\n' +
+    '  float s = max(dot(d, L), 0.0);\n' +
+    '  vec3 zenith = vec3(0.16, 0.40, 0.85);\n' +
+    '  vec3 horizon = vec3(0.82, 0.90, 0.98);\n' +
+    '  vec3 warm = vec3(1.0, 0.75, 0.45);\n' +
+    '  vec3 col = mix(horizon, zenith, pow(max(h, 0.0), 0.55));\n' +
+    '  col += warm * pow(s, 4.0) * 0.28 * (1.0 - 0.55 * max(h, 0.0));\n' +
+    '  col += vec3(1.0, 0.9, 0.65) * pow(s, 90.0) * 0.9;\n' +
+    '  if (d.y > 0.02) {\n' +
+    '    vec2 cp = d.xz / (d.y + 0.12) * 1.6;\n' +
+    '    float cl = fbm(cp * 0.55 + vec2(time * 0.01, time * 0.004));\n' +
+    '    cl = smoothstep(0.52, 0.78, cl);\n' +
+    '    vec3 cloudCol = mix(vec3(0.88, 0.91, 0.96), vec3(1.0), cl);\n' +
+    '    cloudCol = mix(cloudCol, cloudCol * (0.6 + 0.4 * s), 0.7);\n' +
+    '    col = mix(col, cloudCol, cl * 0.85);\n' +
+    '  }\n' +
+    '  vec3 rainTop = vec3(0.30, 0.36, 0.44);\n' +
+    '  vec3 rainHor = vec3(0.55, 0.60, 0.66);\n' +
+    '  vec3 rainCol = mix(rainHor, rainTop, smoothstep(0.0, 0.55, h));\n' +
+    '  rainCol += warm * pow(s, 6.0) * 0.1;\n' +
+    '  col = mix(col, rainCol, rainMix);\n' +
+    '  gl_FragColor = vec4(col, 1.0);\n' +
+    '}'
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(380, 48, 32), skyMat));
+
+const clouds = [];
+for (let i = 0; i < 10; i++) {
+  const m = new THREE.SpriteMaterial({map:cloudTex, transparent:true, opacity:0.55, depthWrite:false});
+  const s = new THREE.Sprite(m);
+  s.position.set((Math.random()-0.5)*300, 55 + Math.random()*35, (Math.random()-0.5)*300);
+  s.scale.set(60 + Math.random()*70, 22 + Math.random()*20, 1);
+  scene.add(s);
+  clouds.push(s);
+}
+
+const sunDir = new THREE.Vector3(25, 45, 15).normalize();
+const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({map:sunTex, transparent:true, depthWrite:false, depthTest:false}));
+sunSprite.scale.set(110, 110, 1);
+scene.add(sunSprite);
+
+/* ================= СВЕТ ================= */
+const hemi = new THREE.HemisphereLight(0xbfd9ff, 0x4a6a36, 0.8);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff3d6, 1.35);
+sun.position.set(25, 45, 15);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 160;
+sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
+sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+scene.add(sun); scene.add(sun.target);
+
+const fill = new THREE.DirectionalLight(0xcfe0ff, 0.35);
+fill.position.set(-20, 18, -12);
+scene.add(fill);
+
+/* ================= МАТЕРИАЛЫ ================= */
+function grassMat() {
+  const t = grassTex; t.repeat.set(30, 30);
+  const b = bumpFrom(t); b.repeat.set(30, 30);
+  return new THREE.MeshStandardMaterial({map:t, bumpMap:b, bumpScale:0.45, roughness:0.95, metalness:0, envMapIntensity:0.4});
+}
+function soilM() {
+  const t = soilTex; t.repeat.set(8, 5);
+  const b = bumpFrom(t); b.repeat.set(8, 5);
+  return new THREE.MeshStandardMaterial({map:t, bumpMap:b, bumpScale:0.6, roughness:1, metalness:0, envMapIntensity:0.3});
+}
+function woodMat(color) {
+  const t = woodTex; t.repeat.set(2, 1);
+  const b = bumpFrom(t); b.repeat.set(2, 1);
+  return new THREE.MeshStandardMaterial({map:t, bumpMap:b, bumpScale:0.2, roughness:0.75, metalness:0, envMapIntensity:0.5, color});
+}
+function stoneM() {
+  const t = pathTex; t.repeat.set(2, 30);
+  const b = bumpFrom(t); b.repeat.set(2, 30);
+  return new THREE.MeshStandardMaterial({map:t, bumpMap:b, bumpScale:0.5, roughness:0.85, metalness:0, envMapIntensity:0.4});
+}
+function stdMat(color, rough = 0.85) {
+  return new THREE.MeshStandardMaterial({color, roughness:rough, metalness:0, envMapIntensity:0.5});
+}
+
+function applyQuality(q) {
+  quality = q;
+  const s = QUALITY[q];
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, s.dpr));
+  renderer.setSize(innerWidth, innerHeight);
+  const sh = s.shadows && toggles.shadows;
+  renderer.shadowMap.enabled = sh;
+  sun.castShadow = sh;
+  sun.shadow.mapSize.set(s.shadowRes, s.shadowRes);
+  if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  if (!rainOn) { scene.fog.near = s.fog[0]; scene.fog.far = s.fog[1]; }
+  clouds.forEach((c, i) => c.visible = i < s.clouds && toggles.clouds);
+  decorGroup.visible = !!s.decor;
+  for (const e of styled)
+    e.mesh.material = s.textures ? e.texMat : flatMat(e.flatColor);
+  saveState();
+}
+
+/* ================= МИР ================= */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220, 64, 64), grassMat());
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+reg(ground, ground.material, 0x5aa64a);
+scene.add(ground);
+
+const path = new THREE.Mesh(new THREE.PlaneGeometry(5, 60), stoneM());
+path.rotation.x = -Math.PI/2;
+path.position.set(0, 0.02, 0);
+path.receiveShadow = true;
+reg(path, path.material, 0xc2a878);
+scene.add(path);
+
+const fenceTexMat = woodMat(0xb98a55);
+for (let i = -22; i <= 22; i += 2) {
+  for (const [x,z,rot] of [[i,-22,0],[i,22,0],[-22,i,Math.PI/2],[22,i,Math.PI/2]]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1, 0.15), fenceTexMat);
+    p.position.set(x, 0.5, z); p.rotation.y = rot;
+    p.castShadow = true; p.receiveShadow = true;
+    reg(p, fenceTexMat, 0xb98a55);
+    scene.add(p);
+  }
+}
+
+const trees = [];
+function makeTree(x, z) {
+  const g = new THREE.Group();
+  const trunkMat = woodMat(0x7a4f26);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.2, 14), trunkMat);
+  trunk.position.y = 1.6; trunk.castShadow = true;
+  reg(trunk, trunkMat, 0x7a4f26);
+  g.add(trunk);
+  const leafMat = stdMat(0x2e6b2e, 0.95);
+  const crown = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(1.3 - i*0.15, 24, 18), leafMat);
+    blob.position.set((Math.random()-0.5)*1.2, 3.2 + i*0.75, (Math.random()-0.5)*1.2);
+    blob.castShadow = true; crown.add(blob);
+  }
+  g.add(crown);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  trees.push({crown, phase:Math.random()*7});
+}
+for (const [x,z] of [[-28,8],[28,8],[-28,-6],[28,-6],[-14,28],[14,28],[0,-28],[-28,-18],[28,-18],[-8,28],[8,28]])
+  makeTree(x, z);
+
+const decorGroup = new THREE.Group();
+scene.add(decorGroup);
+for (let i = 0; i < 70; i++) {
+  const x = (Math.random()-0.5)*42;
+  const z = 10 + Math.random()*10;
+  if (Math.abs(x) < 3) continue;
+  const g = new THREE.Group();
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), stdMat(0x4c8f3c));
+  stem.position.y = 0.15; g.add(stem);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
+    stdMat(flowerColors[i % flowerColors.length], 0.6));
+  head.position.y = 0.33; g.add(head);
+  g.position.set(x, 0, z);
+  decorGroup.add(g);
+}
+for (let i = 0; i < 14; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.5 + Math.random()*0.4, 14, 10), stdMat(0x3b7a35, 1));
+  const side = Math.random() < 0.5 ? -1 : 1;
+  b.position.set(side*(24 + Math.random()*4), 0.3, (Math.random()-0.5)*44);
+  b.castShadow = true; decorGroup.add(b);
+}
+
+/* ================= ЛАВКИ ================= */
+function makeStall(x, z, color) {
+  const g = new THREE.Group();
+  const counterMat = woodMat(0xa06c3a);
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 1), counterMat);
+  counter.position.y = 0.5;
+  counter.castShadow = true; counter.receiveShadow = true;
+  reg(counter, counterMat, 0xa06c3a);
+  g.add(counter);
+  const awning = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 1.8), stdMat(color, 0.55));
+  awning.position.set(0, 2.2, -0.4); awning.rotation.x = -0.3;
+  awning.castShadow = true;
+  g.add(awning);
+  for (const px of [-1.4, 1.4]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 10), counterMat);
+    post.position.set(px, 1.1, -1.1);
+    post.castShadow = true;
+    reg(post, counterMat, 0xa06c3a);
+    g.add(post);
+  }
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.08), stdMat(color, 0.5));
+  sign.position.set(0, 2.7, -0.9);
+  sign.castShadow = true;
+  g.add(sign);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+makeStall(-14, -13, 0x1e88e5);
+makeStall( -6, -13, 0xc62828);
+makeStall(  6, -13, 0x1e88e5);
+makeStall( 14, -13, 0xc62828);
+const MARKET_ZONES = [{x:-14, z:-13}, {x:6, z:-13}];
+const SELL_ZONES   = [{x:-6,  z:-13}, {x:14, z:-13}];
+
+/* =========================================================
+   ГРЯДКИ: два больших почвенных поля.
+   Верх грядки на высоте 0.3 — растения ставим ровно на неё.
+   ========================================================= */
+const SOIL_TOP = 0.3;
+const soilMeshes = [];
+const soilTexMat = soilM();
+for (let zone = 0; zone < 2; zone++) {
+  const cx = zone === 0 ? -11 : 11;
+  const soil = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.3, 10.4, 1, 1, 1), soilTexMat);
+  soil.position.set(cx, 0.15, 2);
+  soil.castShadow = true; soil.receiveShadow = true;
+  soil.userData.zone = zone;
+  reg(soil, soilTexMat, 0x6b4a2b);
+  scene.add(soil);
+  soilMeshes.push(soil);
+}
+const FIELD = { halfX: 7.4, zMin: -2.4, zMax: 6.4 };
+const MIN_DIST = 1.3;
+
+/* =========================================================
+   ЭКОНОМИКА: 8 культур. Пять обычных размеров,
+   огромный (si=5): размер на весь сад, цена ×15
+   (действует на ВСЕ культуры, включая яблоко и баклажан).
+   ЯБЛОНЯ особая: семя 450, дерево растёт 4 мин и НЕ исчезает,
+   на нём вырастает до 5 яблок по 100 монет каждое
+   (гигантская яблоня: 100 × 15 = 1500 за яблоко).
+   БАКЛАЖАН: саженец 550, при продаже 600 монет,
+   разброс по размерам 500–700, средний — ровно 600.
+   Радужный эвент или мутация — продажа ×5.
+   ========================================================= */
+const CROPS = {
+  carrot:  {id:'carrot',  name:'Морковь',      emoji:'🥕', seed:'seed_carrot',   seedPrice:5,   grow:12,  pMin:6,   pMax:11,  fruit:0xff7f00, leaf:0x3f9b3f},
+  cucumber:{id:'cucumber',name:'Огурец',       emoji:'🥒', seed:'seed_cucumber', seedPrice:12,  grow:20,  pMin:12,  pMax:24,  fruit:0x7cb342, leaf:0x2e7d32},
+  tomato:  {id:'tomato',  name:'Помидор',      emoji:'🍅', seed:'seed_tomato',   seedPrice:25,  grow:28,  pMin:27,  pMax:53,  fruit:0xe53935, leaf:0x2e7d32},
+  pumpkin: {id:'pumpkin', name:'Тыква',        emoji:'🎃', seed:'seed_pumpkin',  seedPrice:60,  grow:40,  pMin:67,  pMax:133, fruit:0xf9a825, leaf:0x33691e},
+  pepper:  {id:'pepper',  name:'Перец',        emoji:'🌶', seed:'seed_pepper',   seedPrice:100, grow:60,  pMin:115, pMax:253, fruit:0xc62828, leaf:0x2e7d32},
+  dragon:  {id:'dragon',  name:'Драгон фрукт', emoji:'🐉', seed:'seed_dragon',   seedPrice:350, grow:120, pMin:355, pMax:474, fruit:0xe91e63, leaf:0x1b5e20},
+  apple:   {id:'apple',   name:'Яблоня',       emoji:'🍎', seed:'seed_apple',    seedPrice:450, grow:240, pMin:100, pMax:100, fruit:0xd84315, leaf:0x2e7d32},
+  eggplant:{id:'eggplant',name:'Баклажан',     emoji:'🍆', seed:'seed_eggplant', seedPrice:550, grow:90,  pMin:500, pMax:700, fruit:0x4a148c, leaf:0x2e7d32},
+};
+const SEEDS = {
+  seed_carrot:  {name:'Семена моркови',    emoji:'🥕', crop:'carrot'},
+  seed_cucumber:{name:'Семена огурца',     emoji:'🥒', crop:'cucumber'},
+  seed_tomato:  {name:'Семена помидора',   emoji:'🍅', crop:'tomato'},
+  seed_pumpkin: {name:'Семена тыквы',      emoji:'🎃', crop:'pumpkin'},
+  seed_pepper:  {name:'Семена перца',      emoji:'🌶', crop:'pepper'},
+  seed_dragon:  {name:'Семена драгон фрукта', emoji:'🐉', crop:'dragon'},
+  seed_apple:   {name:'Саженец яблони',    emoji:'🍎', crop:'apple'},
+  seed_eggplant:{name:'Семена баклажана',  emoji:'🍆', crop:'eggplant'},
+};
+const cropToSeed = {};
+for (const k in SEEDS) cropToSeed[SEEDS[k].crop] = k;
+
+/* Яблоня — вечное дерево: яблоки появляются по одному, максимум 5 */
+const APPLE_MAX = 5;
+
+const SIZES = [
+  {scale:0.7, label:'самый маленький', emoji:'▫'},
+  {scale:0.9, label:'маленький',       emoji:'🔹'},
+  {scale:1.1, label:'средний',         emoji:'🔸'},
+  {scale:1.3, label:'большой',         emoji:'🔶'},
+  {scale:1.5, label:'самый большой',   emoji:'🔺'},
+];
+/* si=5 — огромное растение: размер на весь сад, цена ×15
+   для любой культуры, включая яблоко и баклажан */
+const GIANT_SCALE = 5.0;
+const GIANT_MULT = 15;
+const RAINBOW_MULT = 5;
+function basePrice(c, si) {
+  /* Яблоко всегда по 100 за штуку, независимо от размера дерева */
+  if (c.id === 'apple') return c.pMin;
+  if (si >= 5) return Math.round(c.pMax * GIANT_MULT);
+  const i = Math.max(0, Math.min(4, si || 0));
+  return Math.round(c.pMin + (c.pMax - c.pMin) * i / 4);
+}
+function sizeLabel(si) { return (si >= 5) ? 'огромный' : (SIZES[si] ? SIZES[si].label : 'средний'); }
+function sizeEmoji(si) { return (si >= 5) ? '🌟' : (SIZES[si] ? SIZES[si].emoji : '🔸'); }
+function sizeScale(si) { return (si >= 5) ? GIANT_SCALE : (SIZES[si] ? SIZES[si].scale : 1); }
+function sizePrice(c, si, rb) {
+  const p = basePrice(c, si);
+  return rb ? p * RAINBOW_MULT : p;
+}
+function siFromScale(sc) {
+  sc = sc || 1;
+  if (sc >= 2.5) return 5;
+  let best = 0, bd = Infinity;
+  SIZES.forEach(function(s, i) {
+    const d = Math.abs(s.scale - sc);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+function growLabel(sec) { return sec < 60 ? (sec + ' с') : ((sec/60) + ' мин'); }
+
+/* =========================================================
+   РЫНОК: состояние приходит с сервера раз в секунду
+   ========================================================= */
+const marketStock = { carrot:4, cucumber:1, tomato:0, pumpkin:0, pepper:1, dragon:1, apple:0, eggplant:0 };
+let marketTimerSec = 120;
+let marketMult = 1;
+
+const stockEl = document.getElementById('stock');
+const trendEl = document.getElementById('trend');
+const onlineEl = document.getElementById('online');
+const rainTag = document.getElementById('rainTag');
+const rbTagEl = document.getElementById('rbTag');
+const chatEl = document.getElementById('adminChatMsg');
+const trendText = '📈 ' + Object.keys(CROPS).map(function(k) {
+  return CROPS[k].emoji + CROPS[k].pMin + '–' + CROPS[k].pMax;
+}).join(' · ');
+function updateStockUI() {
+  const m = Math.floor(marketTimerSec / 60);
+  const s = Math.floor(marketTimerSec % 60);
+  const parts = [];
+  for (const k in CROPS) {
+    if (marketStock[k] > 0) parts.push(CROPS[k].emoji + marketStock[k]);
+  }
+  stockEl.textContent = '🛒 ' + parts.join(' ') + ' · ' + m + ':' + String(s).padStart(2,'0');
+  trendEl.textContent = trendText;
+}
+function applyMarket(ms) {
+  if (!ms) return;
+  if (ms.stock) for (const k in marketStock)
+    if (typeof ms.stock[k] === 'number' && ms.stock[k] >= 0) marketStock[k] = ms.stock[k];
+  if (typeof ms.timer === 'number') marketTimerSec = ms.timer;
+  setMarketSpeed(ms.mult || 1);
+  updateStockUI();
+  if (ms.changed) { SND.marketDing(); toast('🛒 Рынок обновился! Ассортимент изменился 📈'); }
+  if (modalOpen && !banActive) {
+    if (modalTitle.textContent.includes('Рынок')) openMarket();
+  }
+}
+
+/* ================= ИНВЕНТАРЬ ================= */
+const INV_MAX = 5;
+const inv = [];
+let selectedId = null;
+let coins = 5;
+let myName = null;
+let savedName = null;
+let isAdmin = false;
+
+function addItem(id, n, si, rb) {
+  si = si || 0;
+  for (const s of inv) if (s.id === id && (s.size || 0) === si && (!!s.rb) === (!!rb)) { s.count += n; return true; }
+  if (inv.length >= INV_MAX) return false;
+  inv.push({id, count:n, size:si, rb:!!rb});
+  return true;
+}
+function removeItem(id, n, si, rb) {
+  si = si || 0;
+  for (let i = 0; i < inv.length; i++) {
+    if (inv[i].id === id && (inv[i].size || 0) === si && (!!inv[i].rb) === (!!rb)) {
+      inv[i].count -= n;
+      if (inv[i].count <= 0) inv.splice(i, 1);
+      return true;
+    }
+  }
+  return false;
+}
+function countItem(id) {
+  let n = 0;
+  for (const s of inv) if (s.id === id) n += s.count;
+  return n;
+}
+
+/* =========================================================
+   ЗАЩИТА ОТ БЕСКОНЕЧНОЙ ПОСАДКИ:
+   семечко списывается СРАЗУ при отправке на сервер.
+   Если сервер откажет (нет места, ошибка) — вернём обратно.
+   Так после бана и переподключения невозможно сажать бесплатно.
+   ========================================================= */
+let pendingRefund = null;
+function spendSeed(seedId) {
+  const si = (function() {
+    for (const s of inv) if (s.id === seedId) return s.size || 0;
+    return 0;
+  })();
+  const rb = (function() {
+    for (const s of inv) if (s.id === seedId) return !!s.rb;
+    return false;
+  })();
+  if (!removeItem(seedId, 1, si, rb)) return false;
+  pendingRefund = {id:seedId, si:si, rb:rb};
+  renderInv();
+  return true;
+}
+function refundSeed() {
+  if (!pendingRefund) return;
+  addItem(pendingRefund.id, 1, pendingRefund.si, pendingRefund.rb);
+  pendingRefund = null;
+  renderInv();
+}
+function clearRefund() { pendingRefund = null; }
+
+function updateSel() {
+  const slots = document.getElementById('inv').children;
+  for (let i = 0; i < slots.length && i < INV_MAX; i++) {
+    const item = inv[i];
+    slots[i].className = 'slot' + (item ? '' : ' empty') +
+      (item && item.id === selectedId ? ' sel' : '');
+  }
+}
+
+function selectSlot(i) {
+  if (banActive) return;
+  const cur = inv[i];
+  if (!cur) { selectedId = null; updateSel(); return; }
+  selectedId = (cur.id === selectedId) ? null : cur.id;
+  updateSel();
+  if (selectedId && SEEDS[selectedId])
+    toast('В руках: ' + SEEDS[selectedId].name + ' — целься в грядку и жми E 🌱');
+}
+
+function renderInv() {
+  const el = document.getElementById('inv');
+  el.innerHTML = '';
+  for (let i = 0; i < INV_MAX; i++) {
+    const d = document.createElement('div');
+    const item = inv[i];
+    d.className = 'slot' + (item ? '' : ' empty') +
+      (item && item.id === selectedId ? ' sel' : '');
+    if (item) {
+      const it = ITEMS_ALL[item.id];
+      const isCrop = !!CROPS[item.id];
+      d.innerHTML = (item.rb ? '🌈' : '') + it.emoji +
+        '<span class="cnt">×' + item.count +
+        (isCrop ? sizeEmoji(item.size) : '') + '</span>';
+    }
+    d.addEventListener('touchstart', e => { e.preventDefault(); selectSlot(i); });
+    d.addEventListener('click', () => selectSlot(i));
+    el.appendChild(d);
+  }
+  saveState();
+}
+
+/* ================= РАСТЕНИЯ ================= */
+/* ИСПРАВЛЕНИЕ «ЛЕВИТАЦИИ»:
+   вся геометрия кладётся во внутреннюю группу, опущенную ровно на
+   высоту основания (BASE_OFFSET). Точка «земля» — настоящий ноль
+   модели, любой масштаб растягивает растение строго от грядки вверх. */
+const BASE_OFFSET = 0.175;
+
+function makePlant(cropKey) {
+  const type = CROPS[cropKey];
+  /* root — то, что позиционируется и масштабируется в мире.
+     g — внутренняя группа со сдвигом вниз, в ней живёт вся геометрия. */
+  const root = new THREE.Group();
+  const g = new THREE.Group();
+  g.position.y = -BASE_OFFSET;
+  root.add(g);
+
+  const mats = [];
+  function track(mesh) {
+    mats.push({mat:mesh.material, base:mesh.material.color.getHex()});
+    mesh.castShadow = true;
+    return mesh;
+  }
+
+  /* ---- ЯБЛОНЯ: дерево с кроной и 5 яблоками ---- */
+  if (cropKey === 'apple') {
+    const trunkMat = woodMat(0x7a4f26);
+    const trunk = track(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 2.2, 14), trunkMat));
+    trunk.position.y = 1.1;
+    g.add(trunk);
+    const leafMat = stdMat(type.leaf, 0.9);
+    const crown = new THREE.Group();
+    for (let i = 0; i < 5; i++) {
+      const blob = track(new THREE.Mesh(new THREE.SphereGeometry(0.75 - i*0.08, 20, 14), leafMat));
+      const a = (i/5)*Math.PI*2;
+      blob.position.set(Math.cos(a)*0.55, 2.3 + (i%2)*0.45, Math.sin(a)*0.55);
+      crown.add(blob);
+    }
+    const top = track(new THREE.Mesh(new THREE.SphereGeometry(0.6, 20, 14), leafMat));
+    top.position.y = 2.85;
+    crown.add(top);
+    g.add(crown);
+    /* Пять яблок: видимы только выросшие. Видимость управляет
+       updateApples — по одному при каждом новом яблоке. */
+    const appleMeshes = [];
+    const appleMat = stdMat(type.fruit, 0.35);
+    const applePos = [
+      [0.85, 2.35, 0.1], [-0.7, 2.6, -0.5], [0.2, 2.0, -0.8],
+      [-0.55, 2.0, 0.65], [0.45, 2.75, -0.35],
+    ];
+    for (let i = 0; i < APPLE_MAX; i++) {
+      const ap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), appleMat);
+      ap.position.set(applePos[i][0], applePos[i][1], applePos[i][2]);
+      ap.scale.set(1, 0.92, 1);
+      const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 6), leafMat);
+      twig.position.set(applePos[i][0], applePos[i][1] + 0.2, applePos[i][2]);
+      ap.visible = false; twig.visible = false;
+      ap.castShadow = true; twig.castShadow = true;
+      appleMeshes.push(ap);
+      g.add(ap);
+      g.add(twig);
+    }
+    const fruit = appleMeshes;
+    fruit.visible = false;
+    g.add(fruit);
+    return {group:root, fruit, mats, appleMeshes, isApple:true};
+  }
+
+  /* ---- Обычные растения ---- */
+  const stemMat = stdMat(0x4c8f3c, 0.8);
+  const stem = track(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.55, 14), stemMat));
+  stem.position.y = 0.45;
+  g.add(stem);
+
+  const leafMat = stdMat(type.leaf, 0.8);
+  for (let i = 0; i < 5; i++) {
+    const leaf = track(new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 12), leafMat));
+    leaf.scale.set(1, 0.25, 0.5);
+    const a = (i/5)*Math.PI*2;
+    leaf.position.set(Math.cos(a)*0.28, 0.5, Math.sin(a)*0.28);
+    leaf.rotation.set(0.5, a, 0.7);
+    g.add(leaf);
+  }
+
+  let fruit;
+  if (cropKey === 'carrot') {
+    const fm = stdMat(type.fruit, 0.5);
+    fruit = track(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 18), fm));
+    fruit.rotation.x = Math.PI;
+    fruit.position.y = 0.25;
+  } else if (cropKey === 'cucumber') {
+    const fm = stdMat(type.fruit, 0.4);
+    fruit = track(new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 14), fm));
+    fruit.scale.set(0.7, 1.8, 0.7);
+    fruit.position.set(0.25, 0.75, 0);
+    fruit.rotation.z = 0.4;
+  } else if (cropKey === 'tomato') {
+    fruit = new THREE.Group();
+    const fm = stdMat(type.fruit, 0.35);
+    for (const [ox, oy, oz] of [[0,0.95,0.15],[0.18,0.8,0],[-0.15,0.78,0.1]]) {
+      const t = track(new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), fm));
+      t.position.set(ox, oy, oz);
+      fruit.add(t);
+    }
+  } else if (cropKey === 'pepper') {
+    fruit = new THREE.Group();
+    const fm = stdMat(type.fruit, 0.45);
+    for (const [ox, oy, oz, rz] of [[0,0.95,0.1,0.1],[0.18,0.75,0,-0.35],[-0.16,0.78,0.08,0.3]]) {
+      const t = track(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 14), fm));
+      t.position.set(ox, oy, oz);
+      t.rotation.z = rz;
+      fruit.add(t);
+    }
+  } else if (cropKey === 'dragon') {
+    fruit = new THREE.Group();
+    const fm = stdMat(type.fruit, 0.4);
+    const body = track(new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), fm));
+    body.position.y = 1.0;
+    body.scale.set(1, 1.3, 1);
+    fruit.add(body);
+    const spikeMat = stdMat(0x2e7d32, 0.6);
+    for (let i = 0; i < 8; i++) {
+      const a = (i/8)*Math.PI*2;
+      const spike = track(new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 6), spikeMat));
+      spike.position.set(Math.cos(a)*0.22, 1.05, Math.sin(a)*0.22);
+      spike.rotation.set(Math.sin(a)*1.2, 0, -Math.cos(a)*1.2);
+      fruit.add(spike);
+    }
+  } else if (cropKey === 'eggplant') {
+    /* БАКЛАЖАН: фиолетовый вытянутый плод с зелёной шляпкой */
+    const fm = stdMat(type.fruit, 0.35);
+    fruit = track(new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 16), fm));
+    fruit.scale.set(0.75, 2.1, 0.75);
+    fruit.position.set(0.2, 0.75, 0);
+    const capMat = stdMat(0x33691e, 0.7);
+    const cap = track(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 8), capMat));
+    cap.scale.set(1.1, 0.45, 1.1);
+    cap.position.set(0.2, 0.98, 0);
+    const capCone = track(new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 8), capMat));
+    capCone.position.set(0.2, 1.1, 0);
+    const holder = new THREE.Group();
+    holder.add(fruit);
+    holder.add(cap);
+    holder.add(capCone);
+    fruit = holder;
+  } else {
+    const fm = stdMat(type.fruit, 0.5);
+    fruit = track(new THREE.Mesh(new THREE.SphereGeometry(0.3, 22, 18), fm));
+    fruit.scale.set(1.2, 0.8, 1.2);
+    fruit.position.set(0.3, 0.35, 0.2);
+  }
+  fruit.visible = false;
+  g.add(fruit);
+  return {group:root, fruit, mats};
+}
+
+/* ================= ОБЩИЕ РАСТЕНИЯ (состояние с сервера) ================= */
+const plantList = new Array(64).fill(null);
+const plantObjs = new Array(64).fill(null);
+
+/* Показать ровно n яблок на дереве (0..5) */
+function updateApples(obj, n) {
+  if (!obj || !obj.isApple || !obj.appleMeshes) return;
+  const cnt = Math.max(0, Math.min(APPLE_MAX, n || 0));
+  for (let i = 0; i < obj.appleMeshes.length; i++) {
+    obj.appleMeshes[i].visible = i < cnt;
+  }
+}
+
+/* Помечаем/снимаем радужность конкретного растения (мутация) */
+function applyPlantRainbow(obj, on) {
+  if (!obj || !obj.mats) return;
+  obj.rainbow = !!on;
+  if (!on) {
+    for (const m of obj.mats) {
+      m.mat.color.setHex(m.base);
+      m.mat.emissive.setHex(0x000000);
+    }
+  }
+}
+
+/* Пустое место (st = null) обрабатывается первым —
+   собранное растение исчезает сразу у всех */
+function setPlant(i, st) {
+  if (!st) {
+    plantList[i] = null;
+    if (plantObjs[i]) { scene.remove(plantObjs[i].group); plantObjs[i] = null; }
+    return;
+  }
+  const si = (typeof st.si === 'number') ? st.si : siFromScale(st.size || 1);
+  const rb = !!st.rb || rainbowOn;
+  plantList[i] = {crop:st.crop, zone:st.zone, x:st.x, z:st.z, t:st.t,
+    grown:st.grown, si:si, size:sizeScale(si), rb:rb,
+    apples: st.apples || 0, disp:st.t};
+  if (!plantObjs[i] || plantObjs[i].crop !== st.crop) {
+    if (plantObjs[i]) scene.remove(plantObjs[i].group);
+    const p = makePlant(st.crop);
+    /* База растения строго на верхней плоскости грядки */
+    p.group.position.set(st.x, SOIL_TOP, st.z);
+    scene.add(p.group);
+    plantObjs[i] = p;
+    plantObjs[i].crop = st.crop;
+  } else {
+    plantObjs[i].group.position.set(st.x, SOIL_TOP, st.z);
+  }
+  applyPlantRainbow(plantObjs[i], rb);
+  if (plantObjs[i].isApple) updateApples(plantObjs[i], st.apples || 0);
+  const k = Math.min(st.t / CROPS[st.crop].grow, 1);
+  plantObjs[i].group.scale.setScalar((0.2 + k*0.8) * sizeScale(si));
+  if (st.grown && plantObjs[i] && !plantObjs[i].isApple) plantObjs[i].fruit.visible = true;
+}
+
+function applySnapshot(list) {
+  if (!Array.isArray(list)) return;
+  for (let i = 0; i < plantList.length; i++) {
+    const st = i < list.length ? list[i] : null;
+    if (!st) {
+      if (plantList[i]) setPlant(i, null);
+    } else if (!plantList[i] || plantList[i].crop !== st.crop) {
+      setPlant(i, st);
+    } else {
+      plantList[i].t = st.t;
+      plantList[i].grown = st.grown;
+      const si = (typeof st.si === 'number') ? st.si : siFromScale(st.size || 1);
+      plantList[i].si = si;
+      plantList[i].size = sizeScale(si);
+      plantList[i].x = st.x;
+      plantList[i].z = st.z;
+      plantList[i].rb = !!st.rb || rainbowOn;
+      plantList[i].apples = st.apples || 0;
+      const k = Math.min(st.t / CROPS[st.crop].grow, 1);
+      if (plantObjs[i]) {
+        plantObjs[i].group.position.set(st.x, SOIL_TOP, st.z);
+        plantObjs[i].group.scale.setScalar((0.2 + k*0.8) * sizeScale(si));
+        applyPlantRainbow(plantObjs[i], plantList[i].rb);
+        if (plantObjs[i].isApple) updateApples(plantObjs[i], st.apples || 0);
+        else if (st.grown) plantObjs[i].fruit.visible = true;
+      }
+    }
+  }
+}
+
+/* =========================================================
+   ТИК ШЕЙДЕРОВ: время для облаков в небе.
+   (Пруд с водой убран — водного шейдера больше нет.)
+   ========================================================= */
+let shaderTime = 0;
+let shaderPrev = 0;
+(function shaderTick(now) {
+  requestAnimationFrame(shaderTick);
+  if (shaderPrev && now - shaderPrev < 33) return; /* 30 раз в секунду достаточно */
+  shaderTime += (shaderPrev ? (now - shaderPrev) : 16) / 1000;
+  shaderPrev = now;
+  skyMat.uniforms.time.value = shaderTime;
+})(0);
+/* ================= ИГРОК ================= */
+const P = { x:0, z:12, y:0, vy:0, onGround:true };
+const GRAV = 22, SPEED = 5, JUMP_V = 8;
+const EYE_HEIGHT = 1.55;
+
+let camYaw = Math.PI, camPitch = 0;
+function updateCamera() {
+  camera.position.set(P.x, P.y + EYE_HEIGHT, P.z);
+  camera.rotation.y = -camYaw;
+  camera.rotation.x = camPitch;
+}
+
+const SKINS = [
+  {shirt:0xe53935, pants:0x37474f, skin:0xf3c79f, hat:'none'},
+  {shirt:0x1e88e5, pants:0x263238, skin:0xffdab9, hat:'cap'},
+  {shirt:0x43a047, pants:0x4e342e, skin:0xd7a06b, hat:'straw'},
+  {shirt:0xfdd835, pants:0x37474f, skin:0xf3c79f, hat:'none'},
+  {shirt:0x8e24aa, pants:0x263238, skin:0x8d5524, hat:'cap'},
+  {shirt:0x00897b, pants:0x3e2723, skin:0xffdab9, hat:'straw'},
+  {shirt:0xf06292, pants:0x37474f, skin:0xd7a06b, hat:'none'},
+  {shirt:0x5c6bc0, pants:0x263238, skin:0xf3c79f, hat:'cap'},
+  {shirt:0xff7043, pants:0x4e342e, skin:0x8d5524, hat:'straw'},
+  {shirt:0x00acc1, pants:0x37474f, skin:0xffdab9, hat:'none'},
+];
+function makeHat(kind) {
+  if (kind === 'cap') {
+    const g = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 10, 0, Math.PI*2, 0, Math.PI/2),
+      stdMat(0xc62828, 0.7));
+    g.add(dome);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.2), stdMat(0xc62828, 0.7));
+    visor.position.set(0, 0.01, 0.22);
+    g.add(visor);
+    return g;
+  }
+  if (kind === 'straw') {
+    const g = new THREE.Group();
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.05, 20),
+      stdMat(0xe0b040, 0.9));
+    g.add(brim);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.18, 18),
+      stdMat(0xd9a52e, 0.9));
+    top.position.y = 0.1;
+    g.add(top);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.225, 0.06, 18),
+      stdMat(0x8d6e63, 0.9));
+    band.position.y = 0.05;
+    g.add(band);
+    return g;
+  }
+  return null;
+}
+function makeAvatar(name, admin, skinIdx) {
+  const sk = SKINS[(typeof skinIdx === 'number' && skinIdx >= 0 && skinIdx < SKINS.length) ?
+    skinIdx : Math.floor(Math.random()*SKINS.length)];
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 1.1, 12), stdMat(sk.shirt, 0.7));
+  body.position.y = 0.75;
+  body.castShadow = true;
+  g.add(body);
+  const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.4, 12), stdMat(sk.pants, 0.8));
+  legs.position.y = 0.2;
+  legs.castShadow = true;
+  g.add(legs);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), stdMat(sk.skin, 0.8));
+  head.position.y = 1.58;
+  head.castShadow = true;
+  g.add(head);
+  const hat = makeHat(sk.hat);
+  if (hat) {
+    hat.position.y = 1.72;
+    hat.children.forEach(function(c) { c.castShadow = true; });
+    g.add(hat);
+  }
+  const tag = nameSprite(name, admin);
+  tag.position.y = 2.25;
+  g.add(tag);
+  return {g:g, tag:tag};
+}
+function setTag(entry, name, admin) {
+  if (entry.g) entry.g.remove(entry.tag);
+  const tag = nameSprite(name, admin);
+  tag.position.y = 2.25;
+  if (entry.g) entry.g.add(tag);
+  entry.tag = tag;
+  entry.name = name;
+  entry.admin = admin;
+}
+
+const others = new Map();
+let myId = null;
+let ws = null;
+let wsOpen = false;
+
+let banActive = false;
+let banEndsAt = 0;
+const banScreenEl = document.getElementById('banScreen');
+const banMsgEl = document.getElementById('banMsg');
+const banTimerEl = document.getElementById('banTimer');
+
+function showBan(msg, leftSec) {
+  banActive = true;
+  banEndsAt = Date.now() + (leftSec || 15) * 1000;
+  banMsgEl.textContent = msg || '🚫 Сервер забанен админом!';
+  banScreenEl.style.display = 'flex';
+  joyId = null;
+  joyVec = {x:0, y:0};
+  if (modalOpen) closeModal();
+}
+function hideBan() {
+  banActive = false;
+  banEndsAt = 0;
+  banScreenEl.style.display = 'none';
+  SND.sirenStop();
+  if (!wsOpen) {
+    try { if (ws) ws.close(); } catch(e) {}
+    setTimeout(connect, 300);
+  }
+}
+setInterval(function() {
+  if (!banActive) return;
+  const left = Math.max(0, Math.ceil((banEndsAt - Date.now()) / 1000));
+  banTimerEl.textContent = '⏳ ' + left + ' сек';
+  if (left <= 0) hideBan();
+}, 250);
+
+function updateOnlineUI() {
+  onlineEl.textContent = '🌐 ' + (others.size + 1) + ' онлайн';
+}
+
+function updateAdminBtn() {
+  document.getElementById('btnAdmin').style.display = isAdmin ? 'flex' : 'none';
+}
+
+const RAIN_COUNT = 900;
+const rainPos = new Float32Array(RAIN_COUNT*3);
+for (let i = 0; i < RAIN_COUNT; i++) {
+  rainPos[i*3] = (Math.random()-0.5)*50;
+  rainPos[i*3+1] = Math.random()*25;
+  rainPos[i*3+2] = (Math.random()-0.5)*50;
+}
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({
+  color:0x9fc4e8, size:0.14, transparent:true, opacity:0.65, depthWrite:false }));
+rainPts.visible = false;
+scene.add(rainPts);
+
+let rainOn = false;
+function applyLighting() {
+  const s = QUALITY[quality];
+  if (rainOn) {
+    hemi.intensity = 0.45;
+    sun.intensity = 0.55;
+    scene.fog.near = 25; scene.fog.far = 90;
+    skyMat.uniforms.rainMix.value = 0.85;
+    rainTag.style.display = 'block';
+  } else {
+    hemi.intensity = 0.8;
+    sun.intensity = 1.35;
+    scene.fog.near = s.fog[0]; scene.fog.far = s.fog[1];
+    skyMat.uniforms.rainMix.value = 0;
+    rainTag.style.display = 'none';
+  }
+}
+function setRain(on) {
+  if (on === rainOn) return;
+  rainOn = on;
+  rainPts.visible = on;
+  SND.rain(on);
+  applyLighting();
+  toast(on ? '🌧 Дождь! Растения растут в 2 раза быстрее ⚡' : '☀ Дождь закончился');
+}
+
+function setRainbow(on) {
+  rainbowOn = on;
+  rbTagEl.style.display = on ? 'block' : 'none';
+  for (let i = 0; i < plantList.length; i++) {
+    if (!plantList[i]) continue;
+    const rb = !!plantList[i].rb || on;
+    plantList[i].rb = rb;
+    applyPlantRainbow(plantObjs[i], rb);
+  }
+  if (on) SND.sparkle();
+}
+
+let speedMult = 1;
+const speedTagEl = document.getElementById('speedTag');
+function setSpeed(v) {
+  speedMult = v || 1;
+  if (speedMult > 1) {
+    speedTagEl.textContent = '⏱ Время ×' + speedMult;
+    speedTagEl.style.display = 'block';
+  } else {
+    speedTagEl.style.display = 'none';
+  }
+}
+
+const mktTagEl = document.getElementById('mktTag');
+function setMarketSpeed(v) {
+  marketMult = v || 1;
+  if (marketMult > 1) {
+    mktTagEl.textContent = '🛒 Магазин ×' + marketMult;
+    mktTagEl.style.display = 'block';
+  } else {
+    mktTagEl.style.display = 'none';
+  }
+}
+
+let chatTimer = null;
+function showAdminChat(from, text) {
+  chatEl.innerHTML = '<span class="acFrom">' + from + ')</span> ' + text;
+  chatEl.style.display = 'block';
+  SND.chatPing();
+  clearTimeout(chatTimer);
+  chatTimer = setTimeout(function() { chatEl.style.display = 'none'; }, 8000);
+}
+
+function connect() {
+  try { ws = new WebSocket('ws://' + location.host); } catch(e) { return; }
+  ws.onopen = function() {
+    wsOpen = true;
+    if (savedName) {
+      try { ws.send(JSON.stringify({ type:'hello', name:savedName })); } catch(e) {}
+    }
+  };
+  ws.onclose = function() {
+    wsOpen = false;
+    if (!banActive) setTimeout(connect, 2000);
+  };
+  ws.onmessage = function(ev) {
+    lastMsgTime = Date.now();
+    let m;
+    try { m = JSON.parse(ev.data); } catch(err) { return; }
+
+    if (m.type === 'welcome') {
+      SND.click();
+      hideBan();
+      myId = m.id;
+      myName = m.name;
+      isAdmin = !!m.admin;
+      savedName = savedName || m.name;
+      applySnapshot(m.plants);
+      setRain(!!m.rain);
+      setSpeed(m.speed);
+      setRainbow(!!m.rainbow);
+      applyMarket(m.market);
+      updateOnlineUI();
+      updateAdminBtn();
+      if (isAdmin) toast('👑 Админ-режим включён! Привет, ' + m.name);
+      else if (m.name) toast('Ты вошёл как: ' + m.name + ' 👋');
+      if (savedName && savedName !== m.name) {
+        ws.send(JSON.stringify({ type:'setname', name:savedName }));
+      }
+      return;
+    }
+
+    if (m.type === 'player_join' && m.id !== myId) {
+      if (!others.has(m.id)) {
+        const av = makeAvatar(m.name, m.admin, m.skin);
+        av.g.position.set(m.x, m.y, m.z);
+        av.g.rotation.y = m.rotY;
+        scene.add(av.g);
+        others.set(m.id, {g:av.g, tag:av.tag, name:m.name, admin:m.admin,
+          tx:m.x, ty:m.y, tz:m.z, rotY:m.rotY, lastMove:Date.now()});
+        toast('👤 ' + m.name + (m.admin ? ' 👑' : '') + ' зашёл в игру 👋');
+        updateOnlineUI();
+      }
+      return;
+    }
+
+    if (m.type === 'player_move' && m.id !== myId) {
+      const o = others.get(m.id);
+      if (o) {
+        o.tx = m.x; o.ty = m.y; o.tz = m.z; o.rotY = m.rotY;
+        o.lastMove = Date.now();
+      }
+      return;
+    }
+
+    if (m.type === 'player_leave') {
+      const o = others.get(m.id);
+      if (o) { scene.remove(o.g); others.delete(m.id); updateOnlineUI(); }
+      return;
+    }
+
+    if (m.type === 'players') {
+      if (myId === null) return;
+      const seen = new Set();
+      for (const pl of m.list) {
+        if (pl.id === myId) continue;
+        seen.add(pl.id);
+        if (!others.has(pl.id)) {
+          const av = makeAvatar(pl.name, pl.admin, pl.skin);
+          av.g.position.set(pl.x, pl.y, pl.z);
+          av.g.rotation.y = pl.rotY;
+          scene.add(av.g);
+          others.set(pl.id, {g:av.g, tag:av.tag, name:pl.name, admin:pl.admin,
+            tx:pl.x, ty:pl.y, tz:pl.z, rotY:pl.rotY, lastMove:Date.now()});
+          updateOnlineUI();
+        } else {
+          const o = others.get(pl.id);
+          if (o.name !== pl.name || o.admin !== pl.admin) setTag(o, pl.name, pl.admin);
+          o.tx = pl.x; o.ty = pl.y; o.tz = pl.z; o.rotY = pl.rotY;
+          o.lastMove = Date.now();
+        }
+      }
+      for (const pair of Array.from(others)) {
+        if (!seen.has(pair[0])) { scene.remove(pair[1].g); others.delete(pair[0]); updateOnlineUI(); }
+      }
+      return;
+    }
+
+    if (m.type === 'rename') {
+      if (m.id === myId) {
+        myName = m.name;
+        savedName = m.name;
+        isAdmin = !!m.admin;
+        updateAdminBtn();
+        saveState();
+        toast(isAdmin ? '👑 Ты теперь админ!' : 'Новое имя: ' + m.name);
+      } else {
+        const o = others.get(m.id);
+        if (o) setTag(o, m.name, m.admin);
+      }
+      return;
+    }
+
+    if (m.type === 'coins_add') {
+      SND.coin();
+      coins += m.amount || 0;
+      hud.textContent = '🪙 ' + coins;
+      saveState();
+      const n = m.amount || 0;
+      toast(n >= 100000 ? '👑 Админ выдал тебе ' + n + ' монет! 💸💰' : '👑 Админ: +' + n + ' 🪙');
+      return;
+    }
+
+    if (m.type === 'reset_progress') {
+      SND.error();
+      try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
+      coins = 5;
+      inv.length = 0;
+      selectedId = null;
+      savedName = null;
+      myName = null;
+      renderInv();
+      hud.textContent = '🪙 ' + coins;
+      updateStockUI();
+      toast('🗑 Админ сбросил твой прогресс. Начинаем заново 🌱');
+      if (modalOpen) closeModal();
+      return;
+    }
+
+    if (m.type === 'notice') { toast(m.msg || ''); return; }
+
+    if (m.type === 'admin_chat') {
+      showAdminChat(m.from || 'Админ', m.text || '');
+      return;
+    }
+
+    if (m.type === 'kick') {
+      SND.siren(3);
+      showBan(m.msg || '🚫 Сервер забанен админом!', m.left || 15);
+      return;
+    }
+
+    if (m.type === 'banned') {
+      SND.siren(3);
+      showBan(m.msg || '🚫 Сервер забанен админом!', m.left || 15);
+      return;
+    }
+
+    if (m.type === 'rain') { setRain(!!m.on); return; }
+
+    if (m.type === 'rainbow') {
+      setRainbow(!!m.on);
+      toast(m.on ? '🌈 РАДУЖНЫЙ ЭВЕНТ! Растения переливаются, продажа ×5!' : '🌈 Радужный эвент закончился');
+      if (modalOpen && modalTitle.textContent.includes('Админ')) openAdminPanel();
+      return;
+    }
+
+    if (m.type === 'speed') {
+      setSpeed(m.v);
+      if (m.v > 1) toast('👑 Админ ускорил время: ×' + m.v);
+      else toast('👑 Время снова обычное');
+      return;
+    }
+
+    if (m.type === 'market') { applyMarket(m); return; }
+
+    if (m.type === 'buy_ok') {
+      SND.coin();
+      setCoins(m.coins);
+      addItem(cropToSeed[m.crop], 1);
+      renderInv();
+      toast('Куплено: ' + CROPS[m.crop].name + ' 🌱');
+      openMarket();
+      return;
+    }
+
+    if (m.type === 'plant_ok') {
+      SND.plant();
+      if (m.plant.si >= 5) SND.fanfare();
+      clearRefund();
+      setPlant(m.idx, m.plant);
+      if (m.by === myId) {
+        if (selectedId && countItem(selectedId) <= 0) selectedId = null;
+        renderInv();
+        if (m.plant.si >= 5) {
+          toast('🌟 ОГРОМНОЕ РАСТЕНИЕ НА ВЕСЬ САД! Такое бывает раз в 1000 посадок!');
+        } else if (m.plant.crop === 'apple') {
+          toast('🌳 Яблоня посажена! Дерево растёт 4 мин, потом будет давать по 1 яблоку в минуту (макс 5)');
+        } else {
+          toast('Посажено: ' + CROPS[m.plant.crop].name + ' (' + sizeLabel(m.plant.si) + ') 🌱');
+        }
+      } else if (m.plant.si >= 5) {
+        toast('🌟 Кто-то вырастил ОГРОМНЫЙ ' + CROPS[m.plant.crop].name.toLowerCase() + '!');
+      }
+      return;
+    }
+
+    if (m.type === 'plot_upd') { setPlant(m.idx, m.plant); return; }
+
+    if (m.type === 'plot_del') { setPlant(m.idx, null); return; }
+
+    if (m.type === 'plots') { applySnapshot(m.list); return; }
+
+    if (m.type === 'harvest_ok') {
+      const c = CROPS[m.crop];
+      const si = (typeof m.si === 'number') ? m.si : 0;
+      const rb = !!m.rb;
+      SND.harvest(m.si >= 5);
+      if (m.crop === 'apple') SND.applePlop();
+      if (addItem(c.id, 1, si, rb)) {
+        renderInv();
+        if (m.crop === 'apple') {
+          const left = (typeof m.apples === 'number') ? m.apples : '?';
+          toast('🍎 Яблоко сорвано! На дереве осталось: ' + left +
+            ' · цена ' + sizePrice(c, si, rb) + ' 🪙' + (rb ? ' (🌈 ×5!)' : ''));
+        } else if (si >= 5) {
+          toast('🌟 ОГРОМНЫЙ ' + c.name + ' собран! Продавай за ' +
+            sizePrice(c, si, rb) + ' 🪙!');
+        } else if (rb) {
+          toast('🌈 Радужный ' + c.name + ' собран! Продажа ×5: за ' + sizePrice(c, si, rb) + ' 🪙');
+        } else {
+          toast('Собрано: ' + c.name + ' ' + sizeEmoji(si) + ' ' + c.emoji + ' (' + sizeLabel(si) + ')');
+        }
+      } else toast('Инвентарь полон! (5 ячеек)');
+      return;
+    }
+
+    if (m.type === 'err') {
+      SND.error();
+      refundSeed();
+      toast(m.msg || 'Нельзя!');
+      return;
+    }
+  };
+}
+
+let lastMsgTime = Date.now();
+setInterval(function() {
+  if (ws && ws.readyState === 1 && !banActive && Date.now() - lastMsgTime > 15000) {
+    try { ws.close(); } catch(e) {}
+  }
+}, 5000);
+
+setInterval(function() {
+  if (ws && ws.readyState === 1 && !banActive) {
+    ws.send(JSON.stringify({
+      type: 'move',
+      x: Math.round(P.x*100)/100,
+      y: Math.round(P.y*100)/100,
+      z: Math.round(P.z*100)/100,
+      rotY: Math.round(-camYaw*100)/100
+    }));
+  }
+}, 100);
+
+function requestHarvest(i) {
+  if (banActive) return;
+  if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+  ws.send(JSON.stringify({ type:'harvest', idx:i }));
+}
+
+function sendPlant(x, z, crop) {
+  const seedId = cropToSeed[crop];
+  if (!seedId || countItem(seedId) <= 0) {
+    toast('Возьми семя в руки (тапни по ячейке) 🌱');
+    return;
+  }
+  if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+  if (!spendSeed(seedId)) return;
+  ws.send(JSON.stringify({ type:'plant', x:+x.toFixed(2), z:+z.toFixed(2), crop:crop }));
+}
+
+connect();
+
+const keys = {};
+function clearKeys() {
+  for (const k in keys) keys[k] = false;
+}
+window.addEventListener('blur', clearKeys);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
+
+document.addEventListener('keydown', e => {
+  if (banActive) { e.preventDefault(); return; }
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+    if (e.code === 'Enter' && e.target.id === 'nameInput') {
+      const btn = modalBody.querySelector('[data-setname]');
+      if (btn) btn.click();
+    }
+    if (e.code === 'Enter' && e.target.id === 'adminNick') {
+      const btn = modalBody.querySelector('[data-adm-give]');
+      if (btn) btn.click();
+    }
+    if (e.code === 'Enter' && e.target.id === 'adminGiant') {
+      const btn = modalBody.querySelector('[data-adm-giant]');
+      if (btn) btn.click();
+    }
+    if (e.code === 'Enter' && e.target.id === 'adminChat') {
+      const btn = modalBody.querySelector('[data-adm-chat]');
+      if (btn) btn.click();
+    }
+    return;
+  }
+  keys[e.code] = true;
+  if (e.code === 'Space') {
+    if (P.onGround) { P.vy = JUMP_V; P.onGround = false; SND.jump(); }
+    e.preventDefault();
+  }
+  if (e.code === 'KeyQ') {
+    if (document.pointerLockElement === canvas) {
+      document.exitPointerLock();
+      toast('🖱 Мышь свободна. Q — вернуть захват');
+    } else if (!modalOpen) {
+      canvas.requestPointerLock();
+    }
+  }
+  if (e.code === 'Escape') {
+    if (modalOpen) {
+      closeModal();
+    } else if (isAdmin) {
+      openAdminPanel();
+    }
+  }
+  if (e.code === 'KeyE') {
+    if (modalOpen) closeModal();
+    else doAction();
+  }
+  const num = ['Digit1','Digit2','Digit3','Digit4','Digit5'].indexOf(e.code);
+  if (num >= 0 && inv[num]) selectSlot(num);
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+canvas.addEventListener('click', () => {
+  if (banActive || modalOpen || document.pointerLockElement === canvas) return;
+  canvas.requestPointerLock();
+});
+document.addEventListener('mousemove', e => {
+  if (banActive) return;
+  if (document.pointerLockElement === canvas) {
+    camYaw += e.movementX * 0.0026;
+    camPitch -= e.movementY * 0.0026;
+    camPitch = Math.max(-1.2, Math.min(1.2, camPitch));
+  }
+});
+
+const joyBase = document.getElementById('joyBase');
+const joyKnob = document.getElementById('joyKnob');
+const joyZone = document.getElementById('joyZone');
+let joyId = null, joyVec = {x:0, y:0};
+
+function joyMove(t) {
+  const r = joyBase.getBoundingClientRect();
+  let dx = t.clientX - (r.left + r.width/2);
+  let dy = t.clientY - (r.top + r.height/2);
+  const len = Math.hypot(dx, dy), max = r.width/2 - 8;
+  if (len > max) { dx = dx/len*max; dy = dy/len*max; }
+  const k = joyKnob.getBoundingClientRect();
+  joyKnob.style.left = (r.width/2 + dx - k.width/2) + 'px';
+  joyKnob.style.top  = (r.height/2 + dy - k.height/2) + 'px';
+  joyVec.x = dx/max; joyVec.y = dy/max;
+}
+function joyEnd(e) {
+  for (const t of e.changedTouches) if (t.identifier === joyId) {
+    joyId = null; joyVec = {x:0, y:0};
+    const r = joyBase.getBoundingClientRect();
+    const k = joyKnob.getBoundingClientRect();
+    joyKnob.style.left = (r.width/2 - k.width/2) + 'px';
+    joyKnob.style.top  = (r.height/2 - k.height/2) + 'px';
+  }
+}
+joyZone.addEventListener('touchstart', e => {
+  for (const t of e.changedTouches) if (joyId === null) { joyId = t.identifier; joyMove(t); }
+  e.preventDefault();
+});
+joyZone.addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) if (t.identifier === joyId) joyMove(t);
+  e.preventDefault();
+});
+joyZone.addEventListener('touchend', joyEnd);
+joyZone.addEventListener('touchcancel', joyEnd);
+
+let camId = null, camLast = null;
+let modalOpen = false;
+document.body.addEventListener('touchstart', e => {
+  if (modalOpen) return;
+  for (const t of e.changedTouches) {
+    if (camId === null && t.clientX > innerWidth*0.45) { camId = t.identifier; camLast = {x:t.clientX, y:t.clientY}; }
+  }
+});
+document.body.addEventListener('touchmove', e => {
+  if (modalOpen) return;
+  for (const t of e.changedTouches) if (t.identifier === camId) {
+    camYaw   += (t.clientX - camLast.x) * 0.006;
+    camPitch -= (t.clientY - camLast.y) * 0.005;
+    camPitch  = Math.max(-1.2, Math.min(1.2, camPitch));
+    camLast = {x:t.clientX, y:t.clientY};
+  }
+});
+function camEnd(e) { for (const t of e.changedTouches) if (t.identifier === camId) camId = null; }
+document.body.addEventListener('touchend', camEnd);
+document.body.addEventListener('touchcancel', camEnd);
+
+const raycaster = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0,1,0), -0.3);
+const hitP = new THREE.Vector3();
+let tapStart = null;
+
+function inField(x, z, zone) {
+  const cx = zone === 0 ? -11 : 11;
+  return x >= cx - FIELD.halfX && x <= cx + FIELD.halfX &&
+         z >= FIELD.zMin && z <= FIELD.zMax;
+}
+function tooClose(x, z, zone) {
+  for (const st of plantList) {
+    if (st && st.zone === zone && Math.hypot(st.x - x, st.z - z) < MIN_DIST) return true;
+  }
+  return false;
+}
+
+function tryTap(px, py) {
+  if (modalOpen || banActive) return;
+  if (!selectedId || !SEEDS[selectedId] || countItem(selectedId) <= 0) {
+    toast('Возьми семя в руки (тапни по ячейке) 🌱');
+    return;
+  }
+  const ndc = new THREE.Vector2(
+    (px / innerWidth) * 2 - 1,
+    -(py / innerHeight) * 2 + 1
+  );
+  raycaster.setFromCamera(ndc, camera);
+  let pt = null;
+  const hits = raycaster.intersectObjects(soilMeshes);
+  if (hits.length) pt = hits[0].point;
+  else if (raycaster.ray.intersectPlane(groundPlane, hitP)) pt = hitP;
+  if (!pt) { toast('Целься в грядку! 🌱'); return; }
+
+  const zone = pt.x < 0 ? 0 : 1;
+  if (!inField(pt.x, pt.z, zone)) { toast('Целься в грядку! 🌱'); return; }
+  if (tooClose(pt.x, pt.z, zone)) { toast('Слишком близко к другому растению 🌱'); return; }
+  sendPlant(pt.x, pt.z, SEEDS[selectedId].crop);
+}
+
+canvas.addEventListener('touchstart', e => {
+  const t = e.changedTouches[0];
+  tapStart = {x:t.clientX, y:t.clientY, time:Date.now()};
+});
+canvas.addEventListener('touchend', e => {
+  if (!tapStart) return;
+  const t = e.changedTouches[0];
+  const moved = Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y);
+  const dur = Date.now() - tapStart.time;
+  tapStart = null;
+  if (moved > 20 || dur > 500) return;
+  tryTap(t.clientX, t.clientY);
+});
+document.addEventListener('mousedown', e => {
+  if (document.pointerLockElement !== canvas || e.button !== 0) return;
+  tryTap(innerWidth/2, innerHeight/2);
+});
+
+const ITEMS_ALL = {...SEEDS, ...CROPS};
+const hud = document.getElementById('hud');
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.style.opacity = 1;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.style.opacity = 0, 2200);
+}
+function setCoins(n) { coins = n; hud.textContent = '🪙 ' + coins; saveState(); }
+
+const modal = document.getElementById('modal');
+const modalBox = document.getElementById('modalBox');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+function openModal(title, html, keepScroll) {
+  const st = modalBox.scrollTop;
+  SND.click();
+  modalTitle.textContent = title;
+  modalBody.innerHTML = html;
+  modalBox.scrollTop = keepScroll ? st : 0;
+  modal.style.display = 'flex';
+  modalOpen = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+function closeModal() {
+  modal.style.display = 'none';
+  modalOpen = false;
+}
+document.getElementById('btnClose').addEventListener('click', closeModal);
+
+let modalTouchY = null;
+modalBox.addEventListener('touchstart', e => {
+  modalTouchY = e.touches[0].clientY;
+}, {passive:true});
+modalBox.addEventListener('touchmove', e => {
+  e.stopPropagation();
+  if (modalTouchY === null) return;
+  const y = e.touches[0].clientY;
+  modalBox.scrollTop += (modalTouchY - y);
+  modalTouchY = y;
+}, {passive:false});
+modalBox.addEventListener('touchend', () => { modalTouchY = null; });
+modalBox.addEventListener('touchcancel', () => { modalTouchY = null; });
+
+let kickArmed = false, kickTimer = null;
+let resetPlayerArmed = false, resetPlayerTimer = null;
+let adminNickVal = '';
+let adminGiantVal = '';
+let adminChatVal = '';
+let giantZone = 0;
+
+function openAdminPanel() {
+  if (!isAdmin) return;
+  let html = '<div class="row"><span>🪙 Ник игрока (для монет, сброса, бесконечности):</span></div>';
+  html += '<div class="row"><input id="adminNick" maxlength="14" placeholder="ник игрока" value="' +
+    adminNickVal.replace(/"/g, '&quot;') + '">' +
+    '<button data-adm-give="1">+50</button></div>';
+  html += '<div class="row"><button class="q orange" data-adm-inf="1">💸 Дать игроку бесконечные деньги (+999999)</button></div>';
+  html += '<div class="row"><button class="q red" data-adm-reset="1">' +
+    (resetPlayerArmed ? '⚠ Точно сбросить прогресс игроку? Нажми ещё раз!' : '🗑 Сбросить прогресс игроку (введи ник выше)') + '</button></div>';
+  html += '<div class="row"><span>🌟 Заспавнить огромное растение:</span></div>';
+  html += '<div class="row"><input id="adminGiant" maxlength="20" placeholder="морковь, перец, баклажан…" value="' +
+    adminGiantVal.replace(/"/g, '&quot;') + '">' +
+    '<button data-adm-giant="1">Готово</button></div>';
+  html += '<div class="row"><span>🌱 Куда посадить:</span></div>';
+  html += '<div class="row"><button class="q' + (giantZone === 0 ? ' on' : '') + '" data-gzone="0">Поле 1 (левое)</button></div>';
+  html += '<div class="row"><button class="q' + (giantZone === 1 ? ' on' : '') + '" data-gzone="1">Поле 2 (правое)</button></div>';
+  html += '<div class="row"><button class="q rainbow-btn" data-rainbow="1">' +
+    (rainbowOn ? '🌈 Радужный эвент: ВКЛ (нажми, чтобы выключить)' : '🌈 Радужный эвент: ВЫКЛ (нажми, чтобы включить)') + '</button></div>';
+  html += '<div class="row"><button class="q rainbow-btn" data-rbm="1">🧬 Мутировать 3 растения в радужные</button></div>';
+  html += '<div class="row"><button class="q" data-addstock="1">📦 Спавн семян в сток (окно как в магазине)</button></div>';
+  html += '<div class="row"><span>💬 Чат админа (увидят все):</span></div>';
+  html += '<div class="row"><input id="adminChat" maxlength="200" placeholder="напиши что угодно…" value="' +
+    adminChatVal.replace(/"/g, '&quot;') + '">' +
+    '<button data-adm-chat="1">📢</button></div>';
+  html += '<div class="row"><span>⏱ Скорость времени</span>' +
+    '<span style="color:#6a1b9a;font-weight:bold">×' + speedMult + '</span></div>';
+  html += '<div class="row"><button class="q' + (speedMult===1 ? ' on' : '') + '" data-spd="1">×1 — обычное время</button></div>';
+  html += '<div class="row"><button class="q' + (speedMult===2 ? ' on' : '') + '" data-spd="2">×2 — быстрое время</button></div>';
+  html += '<div class="row"><button class="q' + (speedMult===3 ? ' on' : '') + '" data-spd="3">×3 — очень быстрое</button></div>';
+  html += '<div class="row"><button class="q orange" data-spd="5">×5 — лихорадка роста</button></div>';
+  html += '<div class="row"><button class="q orange" data-spd="10">×10 — максимальная скорость</button></div>';
+  html += '<div class="row"><span>🛒 Скорость магазина (у всех)</span>' +
+    '<span style="color:#00796b;font-weight:bold">×' + marketMult + '</span></div>';
+  html += '<div class="row"><button class="q teal' + (marketMult===1 ? ' on' : '') + '" data-mspd="1">Магазин ×1 — обычный темп</button></div>';
+  html += '<div class="row"><button class="q teal' + (marketMult===2 ? ' on' : '') + '" data-mspd="2">Магазин ×2 — обновление раз в минуту</button></div>';
+  html += '<div class="row"><button class="q teal' + (marketMult===5 ? ' on' : '') + '" data-mspd="5">Магазин ×5 — раз в 24 секунды</button></div>';
+  html += '<div class="row"><button class="q teal' + (marketMult===10 ? ' on' : '') + '" data-mspd="10">Магазин ×10 — бешеный рынок</button></div>';
+  html += '<div class="row"><button class="q" data-adm-clear="0">🧹 Очистить поле 1 (левое)</button></div>';
+  html += '<div class="row"><button class="q" data-adm-clear="1">🧹 Очистить поле 2 (правое)</button></div>';
+  html += '<div class="row"><button class="q orange" data-adm-grow="1">⚡ Вырастить всё моментально</button></div>';
+  html += '<div class="row"><button class="q red" data-kick="1">' +
+    (kickArmed ? '⚠ Точно забанить всех? Нажми ещё раз!' : '🚫 Забанить сервер на 15 сек') + '</button></div>';
+  html += '<div class="row"><small style="width:100%;text-align:center">ESC — закрыть панель · яблоко каждое 3-е обновление, баклажан — каждое 5-е</small></div>';
+  openModal('👑 Админ-панель', html, true);
+
+  const nickInp = document.getElementById('adminNick');
+  const giantInp = document.getElementById('adminGiant');
+  const chatInp = document.getElementById('adminChat');
+  if (nickInp) nickInp.addEventListener('input', e => { adminNickVal = e.target.value; });
+  if (giantInp) giantInp.addEventListener('input', e => { adminGiantVal = e.target.value; });
+  if (chatInp) chatInp.addEventListener('input', e => { adminChatVal = e.target.value; });
+
+  modalBody.querySelectorAll('[data-gzone]').forEach(b => b.addEventListener('click', () => {
+    giantZone = parseInt(b.dataset.gzone);
+    openAdminPanel();
+  }));
+  modalBody.querySelectorAll('[data-rainbow]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_rainbow', on: !rainbowOn }));
+    setTimeout(openAdminPanel, 250);
+  }));
+  modalBody.querySelectorAll('[data-rbm]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_rainbow_partial' }));
+    toast('🧬 Мутация запущена: 1 слева, 2 справа…');
+    setTimeout(openAdminPanel, 300);
+  }));
+  modalBody.querySelectorAll('[data-addstock]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    let ah = '<div class="row"><span>📦 Выбери семя для стока (+5 шт за клик):</span></div>';
+    for (const key in CROPS) {
+      const c = CROPS[key];
+      ah += '<div class="row"><span>' + c.emoji + ' Семена: ' + c.name.toLowerCase() +
+        '<small>в стоке сейчас: ' + marketStock[key] + ' шт · цена ' + c.seedPrice + ' 🪙</small></span>' +
+        '<button data-addstock-crop="' + key + '">Добавить</button></div>';
+    }
+    ah += '<div class="row"><small style="width:100%;text-align:center">Сток общий для всех · обновится у игроков сразу</small></div>';
+    openModal('📦 Спавн семян в сток', ah, true);
+    modalBody.querySelectorAll('[data-addstock-crop]').forEach(bb => bb.addEventListener('click', () => {
+      if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+      ws.send(JSON.stringify({ type:'admin_add_stock', crop:bb.dataset.addstockCrop }));
+      toast('📦 Добавлено в сток: ' + CROPS[bb.dataset.addstockCrop].name + ' ×5');
+      setTimeout(openAdminPanel, 250);
+    }));
+  }));
+  modalBody.querySelectorAll('[data-adm-inf]').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById('adminNick');
+    adminNickVal = (inp ? inp.value : adminNickVal).trim();
+    if (!adminNickVal) { toast('Введи ник игрока выше'); return; }
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_give_inf', name:adminNickVal }));
+    toast('💸 Запрошено: бесконечные деньги для ' + adminNickVal);
+    setTimeout(openAdminPanel, 250);
+  }));
+  modalBody.querySelectorAll('[data-adm-reset]').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById('adminNick');
+    adminNickVal = (inp ? inp.value : adminNickVal).trim();
+    if (!adminNickVal) { toast('Введи ник игрока выше'); return; }
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    if (!resetPlayerArmed) {
+      resetPlayerArmed = true;
+      openAdminPanel();
+      clearTimeout(resetPlayerTimer);
+      resetPlayerTimer = setTimeout(() => { resetPlayerArmed = false; if (modalOpen) openAdminPanel(); }, 4000);
+      return;
+    }
+    resetPlayerArmed = false;
+    clearTimeout(resetPlayerTimer);
+    ws.send(JSON.stringify({ type:'admin_reset_player', name:adminNickVal }));
+    toast('🗑 Прогресс игрока ' + adminNickVal + ' сброшен');
+    setTimeout(openAdminPanel, 250);
+  }));
+  modalBody.querySelectorAll('[data-adm-chat]').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById('adminChat');
+    const text = (inp ? inp.value : adminChatVal).trim();
+    if (!text) { toast('Напиши текст сообщения'); return; }
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_chat', text:text }));
+    toast('📢 Отправлено всем: ' + myName + ') ' + text);
+    setTimeout(openAdminPanel, 200);
+  }));
+  modalBody.querySelectorAll('[data-adm-give]').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById('adminNick');
+    adminNickVal = (inp ? inp.value : adminNickVal).trim();
+    if (!adminNickVal) { toast('Введи ник игрока'); return; }
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_give', name:adminNickVal }));
+    openAdminPanel();
+  }));
+  modalBody.querySelectorAll('[data-adm-giant]').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById('adminGiant');
+    adminGiantVal = (inp ? inp.value : adminGiantVal).trim();
+    if (!adminGiantVal) { toast('Напиши растение: морковь, перец, баклажан…'); return; }
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_spawn_giant', name:adminGiantVal, zone:giantZone }));
+    openAdminPanel();
+  }));
+  modalBody.querySelectorAll('[data-spd]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_speed', v: parseInt(b.dataset.spd) }));
+    setTimeout(openAdminPanel, 200);
+  }));
+  modalBody.querySelectorAll('[data-mspd]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_market', v: parseInt(b.dataset.mspd) }));
+    setTimeout(openAdminPanel, 200);
+  }));
+  modalBody.querySelectorAll('[data-adm-clear]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_clear', zone: parseInt(b.dataset.admClear) }));
+    closeModal();
+  }));
+  modalBody.querySelectorAll('[data-adm-grow]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'admin_grow' }));
+    closeModal();
+  }));
+  modalBody.querySelectorAll('[data-kick]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    if (!kickArmed) {
+      kickArmed = true;
+      openAdminPanel();
+      clearTimeout(kickTimer);
+      kickTimer = setTimeout(() => { kickArmed = false; if (modalOpen) openAdminPanel(); }, 4000);
+      return;
+    }
+    kickArmed = false;
+    clearTimeout(kickTimer);
+    ws.send(JSON.stringify({ type:'admin_kick' }));
+    closeModal();
+  }));
+}
+
+const btnAdmin = document.getElementById('btnAdmin');
+btnAdmin.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (isAdmin) openAdminPanel();
+});
+btnAdmin.addEventListener('click', () => {
+  if (document.pointerLockElement === canvas) return;
+  if (isAdmin) openAdminPanel();
+});
+
+let resetArmed = false, resetTimer = null;
+document.getElementById('btnSet').addEventListener('touchstart', e => {
+  e.preventDefault();
+  resetArmed = false;
+  openSettings();
+});
+document.getElementById('btnSet').addEventListener('click', () => {
+  if (document.pointerLockElement === canvas) return;
+  resetArmed = false;
+  openSettings();
+});
+
+function openSettings() {
+  let html = '<div class="row"><span style="width:100%;text-align:center;color:#555">👤 Твоё имя' +
+    (isAdmin ? ' 👑 админ' : '') + '</span></div>';
+  html += '<div class="row"><input id="nameInput" maxlength="14" value="' + (myName || '') + '">' +
+    '<button data-setname="1">💾</button></div>';
+  html += '<div class="row"><span style="width:100%;text-align:center;color:#555">Качество графики</span></div>';
+  for (const key in QUALITY) {
+    html += '<div class="row"><button class="q ' + (key === quality ? 'on' : '') + '" data-q="' + key + '">' +
+      QUALITY[key].label + (key === quality ? ' ✓' : '') + '</button></div>';
+  }
+  html += '<div class="row"><span style="width:100%;text-align:center;color:#555;margin-top:6px">Отдельные эффекты</span></div>';
+  const TG = [['shadows','Тени'],['flare','Блик солнца'],['wind','Ветер'],['clouds','Облака']];
+  for (const pair of TG) {
+    const key = pair[0], name = pair[1];
+    html += '<div class="row"><span>' + name + '</span>' +
+      '<button class="q ' + (toggles[key] ? 'on' : '') + '" data-t="' + key + '" style="width:auto;padding:8px 18px">' +
+      (toggles[key] ? 'Вкл ✓' : 'Выкл') + '</button></div>';
+  }
+  html += '<div class="row"><span>🔊 Звук</span>' +
+    '<button class="q ' + (SND.on() ? 'on' : '') + '" data-snd="1" style="width:auto;padding:8px 18px">' +
+    (SND.on() ? 'Вкл ✓' : 'Выкл') + '</button></div>';
+  html += '<div class="row"><span style="width:100%;text-align:center;color:#555;margin-top:6px">Экран</span></div>';
+  html += '<div class="row"><button class="q" data-fs="1">⛶ Полный экран: вкл/выкл</button></div>';
+  html += '<div class="row"><span style="width:100%;text-align:center;color:#555;margin-top:6px">Прочее</span></div>';
+  html += '<div class="row"><button class="q" data-reset="1">' +
+    (resetArmed ? '⚠ Точно сбросить? Нажми ещё раз!' : '🗑 Сбросить прогресс') + '</button></div>';
+  openModal('⚙ Настройки графики', html, true);
+
+  modalBody.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => {
+    const nowOn = SND.toggle();
+    toast('Звук: ' + (nowOn ? 'вкл 🔊' : 'выкл 🔇'));
+    openSettings();
+  }));
+  modalBody.querySelectorAll('[data-setname]').forEach(b => b.addEventListener('click', () => {
+    const inp = document.getElementById('nameInput');
+    const n = (inp ? inp.value : '').trim();
+    if (!/^[A-Za-zА-Яа-яЁё0-9_]{2,14}$/.test(n)) { toast('Имя: 2–14 букв и цифр'); return; }
+    savedName = n;
+    saveState();
+    if (wsOpen) ws.send(JSON.stringify({ type:'setname', name:n }));
+    toast('Имя сохранено: ' + n + (n.toLowerCase() === 'glavar_001' ? ' 👑' : ''));
+    openSettings();
+  }));
+  modalBody.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+    applyQuality(b.dataset.q);
+    toast('Графика: ' + QUALITY[b.dataset.q].label);
+    resetArmed = false;
+    openSettings();
+  }));
+  modalBody.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
+    toggles[b.dataset.t] = !toggles[b.dataset.t];
+    applyQuality(quality);
+    resetArmed = false;
+    openSettings();
+  }));
+  modalBody.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
+        const p = req.call(el);
+        if (p && p.then) p.then(function() {
+          if (screen.orientation && screen.orientation.lock)
+            screen.orientation.lock('landscape').catch(function(){});
+        }).catch(function(){});
+      }
+    }
+  }));
+  modalBody.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      openSettings();
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { resetArmed = false; if (modalOpen) openSettings(); }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
+    coins = 5;
+    inv.length = 0;
+    selectedId = null;
+    savedName = null;
+    myName = null;
+    renderInv();
+    updateStockUI();
+    hud.textContent = '🪙 ' + coins;
+    toast('Прогресс сброшен 🌱 (грядки общие, их не сбросить)');
+    closeModal();
+  }));
+}
+
+function openMarket() {
+  let html = '<div class="row"><span>🌱 В наличии на рынке:</span><span></span></div>';
+  for (const key in CROPS) {
+    const c = CROPS[key];
+    const soldOut = marketStock[key] <= 0;
+    const note = key === 'apple'
+      ? '🌳 вечное дерево: растёт 4 мин, потом даёт по яблоку в минуту (макс 5)'
+      : key === 'eggplant'
+      ? 'растёт 1,5 мин · продажа 500–700 🪙 · в сток падает каждое 5-е обновление'
+      : 'растёт ' + growLabel(c.grow) + ' (дождь ×2, время админа)';
+    html += '<div class="row"><span>' + c.emoji + ' Семена: ' + c.name.toLowerCase() +
+      '<small>В наличии: ' + marketStock[key] + ' шт · ' + note + '</small></span>' +
+      '<button data-buy="' + key + '"' + (soldOut || coins < c.seedPrice ? ' disabled' : '') +
+      '>🪙 ' + c.seedPrice + '</button></div>';
+  }
+  html += '<div class="row"><small style="width:100%;text-align:center">Рынок общий · каждое 3-е обновление — +2 яблони 🍎 · каждое 5-е — +2 баклажана 🍆 · E — выйти</small></div>';
+  openModal('🛒 Рынок — семена', html, true);
+  modalBody.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+    if (!wsOpen) { toast('Нет связи с сервером ⚠'); return; }
+    ws.send(JSON.stringify({ type:'buy', crop:b.dataset.buy, coins:coins }));
+  }));
+}
+
+function openSell() {
+  const cropStacks = inv.filter(s => CROPS[s.id]);
+  let html = '<div class="row"><small style="width:100%;text-align:center">' +
+    (rainbowOn ? '🌈 Эвент: все цены ×5!' : 'Гигант 🌟 даёт ×15 · радужный (🧬) ×5 · яблоко — 100 🪙') +
+    ' · E — выйти</small></div>';
+  if (!cropStacks.length) html += '<div class="row"><span>Урожая пока нет 🤷</span></div>';
+  for (const s of cropStacks) {
+    const c = CROPS[s.id];
+    const si = s.size || 0;
+    const rb = !!s.rb;
+    const p = sizePrice(c, si, rb);
+    html += '<div class="row"><span>' + (rb ? '🌈 ' : '') + c.emoji + ' ' + c.name + ' ' +
+      sizeEmoji(si) + ' ×' + s.count +
+      '<small>' + (rb ? 'радужный · ' : '') + sizeLabel(si) + ' · по ' + p + ' 🪙</small></span>' +
+      '<span><button class="sell" data-sell1="' + s.id + '" data-size="' + si +
+      '" data-rb="' + (rb ? 1 : 0) + '">1</button>' +
+      '<button class="sell" data-sellall="' + s.id + '" data-size="' + si +
+      '" data-rb="' + (rb ? 1 : 0) + '">Всё</button></span></div>';
+  }
+  openModal('💰 Продажа урожая', html, true);
+  modalBody.querySelectorAll('[data-sell1]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.sell1, c = CROPS[id], si = parseInt(b.dataset.size) || 0;
+    const rb = b.dataset.rb === '1';
+    removeItem(id, 1, si, rb);
+    setCoins(coins + sizePrice(c, si, rb));
+    SND.coin();
+    renderInv();
+    toast('Продано: ' + (rb ? '🌈 ' : '') + c.name + ' +' + sizePrice(c, si, rb) + ' 🪙');
+    openSell();
+  }));
+  modalBody.querySelectorAll('[data-sellall]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.sellall, c = CROPS[id], si = parseInt(b.dataset.size) || 0;
+    const rb = b.dataset.rb === '1';
+    let n = 0;
+    for (const s of inv) if (s.id === id && (s.size || 0) === si && (!!s.rb) === rb) n += s.count;
+    removeItem(id, n, si, rb);
+    setCoins(coins + sizePrice(c, si, rb) * n);
+    SND.coin();
+    renderInv();
+    toast('Продано ' + n + ' шт: +' + (sizePrice(c, si, rb)*n) + ' 🪙');
+    openSell();
+  }));
+}
+
+function doAction() {
+  if (banActive) return;
+  if (!nearTarget) return;
+  if (nearTarget.type === 'market') openMarket();
+  else if (nearTarget.type === 'sell') openSell();
+  else if (nearTarget.type === 'plant') {
+    const st = plantList[nearTarget.idx];
+    if (st && st.grown) requestHarvest(nearTarget.idx);
+    else toast('Ещё растёт… ⏳');
+  }
+  else if (nearTarget.type === 'apple') {
+    const st = plantList[nearTarget.idx];
+    if (st && st.grown && (st.apples || 0) > 0) requestHarvest(nearTarget.idx);
+    else toast('Яблоки ещё не выросли ⏳');
+  }
+  else if (nearTarget.type === 'plant_here') {
+    if (!selectedId || !SEEDS[selectedId] || countItem(selectedId) <= 0) {
+      toast('Возьми семя в руки (тапни по ячейке) 🌱');
+      return;
+    }
+    sendPlant(P.x, P.z, SEEDS[selectedId].crop);
+  }
+}
+
+document.getElementById('btnJump').addEventListener('touchstart', e => {
+  if (banActive) return;
+  if (P.onGround) { P.vy = JUMP_V; P.onGround = false; SND.jump(); }
+  e.preventDefault();
+});
+
+const btnAct = document.getElementById('btnAct');
+let nearTarget = null;
+btnAct.addEventListener('touchstart', e => {
+  e.preventDefault();
+  doAction();
+});
+
+function saveState() {
+  try {
+    const data = {
+      coins,
+      name: savedName,
+      inv: inv.map(s => ({id:s.id, count:s.count, size:s.size || 0, rb:!!s.rb})),
+      quality,
+      toggles,
+      selectedId: (selectedId && countItem(selectedId) > 0) ? selectedId : null,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    try { if (typeof d.coins === 'number') coins = d.coins; } catch(e) {}
+    try { if (typeof d.name === 'string' && d.name) { savedName = d.name; myName = d.name; } } catch(e) {}
+    try {
+      if (Array.isArray(d.inv)) d.inv.forEach(s => {
+        if (s && ITEMS_ALL[s.id] && typeof s.count === 'number' && s.count > 0)
+          inv.push({id:s.id, count:s.count,
+            size: (typeof s.size === 'number' && s.size > 1.6) ? Math.round(s.size) : siFromScale(s.size),
+            rb: !!s.rb});
+      });
+    } catch(e) {}
+    try { if (d.quality && QUALITY[d.quality]) quality = d.quality; } catch(e) {}
+    try { if (d.toggles) for (const k in toggles)
+      if (typeof d.toggles[k] === 'boolean') toggles[k] = d.toggles[k]; } catch(e) {}
+    try {
+      if (d.selectedId && SEEDS[d.selectedId] && d.inv && d.inv.some(s => s.id === d.selectedId))
+        selectedId = d.selectedId;
+    } catch(e) {}
+  } catch(e) {}
+}
+
+setInterval(saveState, 3000);
+window.addEventListener('pagehide', saveState);
+
+let prev = 0, gameTime = 0;
+let stepDist = 0;
+const flareEl = document.getElementById('flare');
+const tmpV = new THREE.Vector3(), camDir = new THREE.Vector3();
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (prev && now - prev < MIN_FRAME_MS - 0.5) return;
+  const dt = prev ? Math.min((now - prev)/1000, 0.05) : 0.016;
+  prev = now;
+  gameTime += dt;
+
+  if (P.onGround && !modalOpen && !banActive &&
+      (keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'] ||
+       keys['ArrowUp'] || keys['ArrowDown'] || keys['ArrowLeft'] || keys['ArrowRight'] ||
+       Math.abs(joyVec.x) > 0.2 || Math.abs(joyVec.y) > 0.2)) {
+    stepDist += SPEED * dt;
+    if (stepDist > 1.6) { stepDist = 0; SND.step(); }
+  } else stepDist = 0;
+
+  const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+  let f = -joyVec.y, s = joyVec.x;
+  if (keys['KeyW'] || keys['ArrowUp']) f += 1;
+  if (keys['KeyS'] || keys['ArrowDown']) f -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) s += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) s -= 1;
+  if (modalOpen || banActive) { f = 0; s = 0; }
+  if (f || s) {
+    const len = Math.hypot(f, s);
+    if (len > 1) { f /= len; s /= len; }
+    P.x += (sin*f + cos*s)*SPEED*dt;
+    P.z += (-cos*f + sin*s)*SPEED*dt;
+  }
+
+  P.x = Math.max(-21, Math.min(21, P.x));
+  P.z = Math.max(-21, Math.min(21, P.z));
+
+  const wasGround = P.onGround;
+  P.vy -= GRAV*dt;
+  P.y += P.vy*dt;
+  if (P.y <= 0) { P.y = 0; P.vy = 0; P.onGround = true; if (!wasGround) SND.land(); }
+
+  if (toggles.clouds && !rainOn) for (const cl of clouds) {
+    cl.position.x += dt * 1.2;
+    if (cl.position.x > 180) cl.position.x = -180;
+  }
+
+  if (rainOn) {
+    const arr = rainGeo.attributes.position.array;
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      arr[i*3+1] -= dt * 22;
+      if (arr[i*3+1] < 0) arr[i*3+1] += 25;
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+    rainPts.position.set(P.x, 0, P.z);
+  }
+
+  if (rainbowOn || plantList.some(s => s && s.rb)) {
+    const hue = (gameTime * 0.25) % 1;
+    for (let i = 0; i < plantList.length; i++) {
+      const st = plantList[i];
+      const obj = plantObjs[i];
+      if (!st || !obj || !obj.mats || !obj.rainbow) continue;
+      for (let mi = 0; mi < obj.mats.length; mi++) {
+        const shift = (hue + mi * 0.13 + st.x * 0.05) % 1;
+        obj.mats[mi].mat.color.setHSL(shift, 0.85, 0.55);
+        obj.mats[mi].mat.emissive.setHSL(shift, 0.7, 0.18);
+      }
+    }
+  }
+
+  const nowMs = Date.now();
+  for (const o of others.values()) {
+    const idle = !o.lastMove || (nowMs - o.lastMove > 700);
+    const k = idle ? 1 : Math.min(1, dt*12);
+    o.g.position.x += (o.tx - o.g.position.x) * k;
+    o.g.position.y += (o.ty - o.g.position.y) * k;
+    o.g.position.z += (o.tz - o.g.position.z) * k;
+    o.g.rotation.y = o.rotY;
+  }
+
+  if (marketTimerSec > 0) {
+    marketTimerSec = Math.max(0, marketTimerSec - dt);
+    updateStockUI();
+  }
+
+  nearTarget = null;
+  let npIdx = -1, npd = Infinity;
+  for (let i = 0; i < plantList.length; i++) {
+    const st = plantList[i];
+    if (!st) continue;
+    if (!st.grown && plantObjs[i]) {
+      if (st.disp === undefined) st.disp = st.t;
+      if (st.t - st.disp > 3) st.disp = st.t - 3;
+      st.disp = Math.min(st.t, st.disp + dt);
+      const k = Math.min(st.disp / CROPS[st.crop].grow, 1);
+      plantObjs[i].group.position.set(st.x, SOIL_TOP, st.z);
+      plantObjs[i].group.scale.setScalar((0.2 + k*0.8) * st.size);
+      if (st.disp >= CROPS[st.crop].grow) { st.grown = true; }
+    }
+    if (toggles.wind && plantObjs[i]) {
+      plantObjs[i].group.rotation.z = Math.sin(gameTime*1.8 + st.x*0.7 + st.z) * 0.04;
+    }
+    const d = Math.hypot(P.x - st.x, P.z - st.z);
+    if (d < npd) { npd = d; npIdx = i; }
+  }
+  if (npIdx >= 0 && npd < 3.4) {
+    const st = plantList[npIdx];
+    if (st && st.grown) {
+      if (st.crop === 'apple') {
+        if ((st.apples || 0) > 0) {
+          nearTarget = {type:'apple', idx:npIdx};
+          btnAct.textContent = '🍎 Сорвать (' + st.apples + ')';
+        }
+      } else {
+        nearTarget = {type:'plant', idx:npIdx};
+        btnAct.textContent = '🧺 Собрать';
+      }
+    }
+  }
+  if (!nearTarget) {
+    const zone = P.x < 0 ? 0 : 1;
+    if (inField(P.x, P.z, zone) && !tooClose(P.x, P.z, zone) &&
+        selectedId && SEEDS[selectedId] && countItem(selectedId) > 0) {
+      nearTarget = {type:'plant_here'};
+      btnAct.textContent = '🌱 Сажать';
+    }
+  }
+  for (const mk of MARKET_ZONES) {
+    if (Math.hypot(P.x-mk.x, P.z-mk.z) < 3) {
+      nearTarget = {type:'market'}; btnAct.textContent = '🛒 Рынок';
+    }
+  }
+  for (const sl of SELL_ZONES) {
+    if (Math.hypot(P.x-sl.x, P.z-sl.z) < 3) {
+      nearTarget = {type:'sell'}; btnAct.textContent = '💰 Продать';
+    }
+  }
+  btnAct.style.display = (nearTarget && !banActive) ? 'flex' : 'none';
+
+  if (toggles.wind) for (const t of trees) {
+    t.crown.rotation.z = Math.sin(gameTime*0.9 + t.phase) * 0.02;
+    t.crown.rotation.x = Math.cos(gameTime*0.7 + t.phase) * 0.015;
+  }
+
+  sun.position.set(P.x + 25, 45, P.z + 15);
+  sun.target.position.set(P.x, 0, P.z);
+  sun.target.updateMatrixWorld();
+
+  updateCamera();
+  sunSprite.position.copy(camera.position).addScaledVector(sunDir, 300);
+  camera.getWorldDirection(camDir);
+  const facing = camDir.dot(sunDir);
+  if (toggles.flare && !rainOn && facing > 0.25) {
+    tmpV.copy(camera.position).addScaledVector(sunDir, 200).project(camera);
+    if (tmpV.z < 1) {
+      flareEl.style.left = ((tmpV.x*0.5 + 0.5) * innerWidth) + 'px';
+      flareEl.style.top  = ((-tmpV.y*0.5 + 0.5) * innerHeight) + 'px';
+      flareEl.style.opacity = Math.min(1, (facing - 0.25) * 1.6);
+    }
+  } else flareEl.style.opacity = 0;
+
+  renderer.render(scene, camera);
+}
+
+loadState();
+renderInv();
+updateStockUI();
+updateOnlineUI();
+updateAdminBtn();
+hud.textContent = '🪙 ' + coins;
+applyQuality(quality);
+requestAnimationFrame(loop);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  applyQuality(quality);
+});
+</script>
+
+<script>
+(function() {
+  const st = document.createElement('style');
+  st.textContent =
+    '.row button.q.rainbow-btn{background:linear-gradient(90deg,#e91e63,#ff9800,#ffeb3b,#8bc34a,#00bcd4,#3f51b5,#9c27b0);font-weight:bold;}' +
+    '.row button.q{white-space:normal;}';
+  document.head.appendChild(st);
+})();
+
+function tryFullscreen() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (!req) return;
+  let p;
+  try { p = req.call(el); } catch(e) { return; }
+  if (p && p.then) {
+    p.then(function() {
+      if (screen.orientation && screen.orientation.lock)
+        screen.orientation.lock('landscape').catch(function(){});
+    }).catch(function(){});
+  } else if (screen.orientation && screen.orientation.lock) {
+    try { screen.orientation.lock('landscape').catch(function(){}); } catch(e) {}
+  }
+}
+document.addEventListener('touchend', tryFullscreen, {passive:true});
+document.addEventListener('click', tryFullscreen);
+</script>
+</body>
+</html>
